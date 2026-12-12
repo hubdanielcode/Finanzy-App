@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { useTransactionContext } from "@/features/transactions/hooks/useTransactionContext";
+import { parseTransactionDate } from "@/shared/utils/date";
 import type { Month } from "../utils/monthOptions";
 
 const monthNames = [
@@ -50,26 +51,29 @@ export const useYearlyChartData = ({
   const { transactions } = useTransactionContext();
 
   return useMemo(() => {
-    let filtered = transactions;
+    let filtered = transactions.filter(
+      (transaction) => parseTransactionDate(transaction.date) !== null,
+    );
 
     if (month) {
       const shortMonth = monthMap[month];
       filtered = filtered.filter((transaction) => {
-        const date = new Date(transaction.date + "T00:00:00");
-        return monthNames[date.getMonth()] === shortMonth;
+        const date = parseTransactionDate(transaction.date);
+        return date !== null && monthNames[date.getMonth()] === shortMonth;
       });
     }
 
     if (year) {
       filtered = filtered.filter((transaction) => {
-        const date = new Date(transaction.date + "T00:00:00");
-        return date.getFullYear() === year;
+        const date = parseTransactionDate(transaction.date);
+        return date !== null && date.getFullYear() === year;
       });
     }
 
     return filtered
       .reduce((accumulator, transaction) => {
-        const date = new Date(transaction.date + "T00:00:00");
+        const date = parseTransactionDate(transaction.date);
+        if (!date) return accumulator;
         const month = monthNames[date.getMonth()];
         const exists = accumulator.find((item) => item.month === month);
 

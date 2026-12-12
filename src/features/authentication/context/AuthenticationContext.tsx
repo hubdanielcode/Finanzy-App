@@ -1,7 +1,19 @@
-import { createContext, useEffect, useState, type ReactNode } from "react";
-import { supabase, supabaseTemp } from "../../../../supabase/supabase";
+"use client";
+
+import {
+  createContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
+import { useRouter } from "next/navigation";
+import type { Session } from "@supabase/supabase-js";
+import { supabase } from "../../../../supabase/supabase";
 
 interface AuthenticationContextType {
+  session: Session | null;
+  isAuthLoading: boolean;
   name: string;
   setName: (name: string) => void;
 }
@@ -11,49 +23,114 @@ const AuthenticationContext = createContext<AuthenticationContextType | null>(
 );
 
 const AuthenticationProvider = ({ children }: { children: ReactNode }) => {
+  const [session, setSession] = useState<Session | null>(null);
+  const [isAuthLoading, setIsAuthLoading] = useState<boolean>(true);
   const [name, setName] = useState<string>("");
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const router = useRouter();
 
   useEffect(() => {
-    const fetchName = async () => {
-      const {
-        data: { session: persistedSession },
-      } = await supabase.auth.getSession();
-      const {
-        data: { session: tempSession },
-      } = await supabaseTemp.auth.getSession();
+    let active = true;
 
-      const session = persistedSession ?? tempSession;
-      const client = persistedSession ? supabase : supabaseTemp;
-
-      if (session) {
-        const { data } = await client
-          .from("users")
-          .select("name")
-          .eq("user_id", session.user.id)
-          .single();
-
-        if (data) {
-          setName(data.name);
-        }
+    const loadUserName = async (user: Session["user"] | undefined) => {
+      if (!user) {
+        if (active) setName("");
+        return;
       }
 
-      setIsLoading(false);
+      const { data, error } = await supabase
+        .from("users")
+        .select("name")
+        .eq("user_id", user.id)
+        .single();
+
+      if (!active) return;
+
+      if (!error && data?.name) {
+        setName(data.name);
+        return;
+      }
+
+      /* - Perfil ainda não existe (ex.: cadastro com confirmação de email) - */
+
+      if (error && error.code !== "PGRST116") {
+        setName("");
+        return;
+      }
+
+      const metadataName =
+        typeof user.user_metadata?.name === "string"
+          ? user.user_metadata.name
+          : "";
+
+      if (!metadataName) {
+        setName("");
+        return;
+      }
+
+      const { error: insertError } = await supabase.from("users").insert([
+        {
+          user_id: user.id,
+          email: user.email,
+          name: metadataName,
+          has_seen_welcome: false,
+        },
+      ]);
+
+      if (!active) return;
+
+      if (insertError) {
+        console.warn("Erro ao criar perfil do usuário:", insertError.message);
+      }
+
+      setName(metadataName);
     };
 
-    fetchName();
-  }, []);
+    const init = async () => {
+      const {
+        data: { session: activeSession },
+      } = await supabase.auth.getSession();
 
-  if (isLoading) {
-    return (
-      <div className="flex justify-center items-center h-screen w-full text-6xl text-white font-bold bg-linear-to-br from-blue-600 via-indigo-600 to-purple-600">
-        Carregando...
-      </div>
+      if (!active) return;
+      setSession(activeSession ?? null);
+      setIsAuthLoading(false);
+      await loadUserName(activeSession?.user);
+    };
+
+    init();
+
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      (event, currentSession) => {
+        if (!active) return;
+        setSession(currentSession);
+        setIsAuthLoading(false);
+
+        if (event === "SIGNED_OUT") {
+          setName("");
+          router.replace("/");
+          return;
+        }
+
+        if (event === "PASSWORD_RECOVERY") {
+          router.replace("/recuperar-senha");
+        }
+
+        loadUserName(currentSession?.user);
+      },
     );
-  }
+
+    return () => {
+      active = false;
+      authListener?.subscription.unsubscribe();
+    };
+  }, [router]);
+
+  const value = useMemo(
+    () => ({ session, isAuthLoading, name, setName }),
+    [session, isAuthLoading, name],
+  );
 
   return (
-    <AuthenticationContext.Provider value={{ name, setName }}>
+    <AuthenticationContext.Provider value={value}>
       {children}
     </AuthenticationContext.Provider>
   );

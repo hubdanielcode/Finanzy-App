@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useTransactionContext } from "./useTransactionContext";
 import { IncomeIcons, ExpenseIcons } from "../model/categoryIcons";
 import type { Period } from "../model/transactionTypes";
+import { calculatePeriod } from "@/shared/utils/date";
 
 export interface CategoryChartData {
   type: "Entrada" | "Saída";
@@ -21,7 +22,9 @@ const useCategoryChartData = (
 
     return transactions
       .filter((transaction) => transaction.type === type)
-      .filter((transaction) => (period ? transaction.period === period : true))
+      .filter((transaction) =>
+        period ? calculatePeriod(transaction.date) === period : true,
+      )
       .reduce((accumulator, transaction) => {
         const exists = accumulator.find(
           (item) => item.category === transaction.category,

@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-
+import { parseTransactionDate } from "@/shared/utils/date";
 import { useTransactionContext } from "./useTransactionContext";
 
 /* - Nome abreviado dos meses - */
@@ -35,14 +35,17 @@ const useBalanceChartData = (year?: number): BalanceChartData[] => {
     const groupedTransactions = transactions
       /* - Filtrando por ano caso exista - */
       .filter((transaction) => {
+        const date = parseTransactionDate(transaction.date);
+        if (!date) return false;
         if (!year) return true;
 
-        return new Date(transaction.date + "T00:00:00").getFullYear() === year;
+        return date.getFullYear() === year;
       })
 
       /* - Agrupando por mês e calculando saldo mensal - */
       .reduce((accumulator, transaction) => {
-        const date = new Date(transaction.date + "T00:00:00");
+        const date = parseTransactionDate(transaction.date);
+        if (!date) return accumulator;
 
         const month = monthNames[date.getMonth()];
 
