@@ -12,10 +12,7 @@ export { UniqueTransaction } from "./components/UniqueTransaction";
 
 export { BalanceLineChart } from "./components/charts/BalanceLineChart";
 export { CategoryPieChart } from "./components/charts/CategoryPieChart";
-export {
-  MonthlyBarChartFilter,
-  BalanceLineChartFilter,
-} from "./components/charts/ChartFilter";
+export { MonthlyBarChartFilter, BalanceLineChartFilter } from "./components/charts/ChartFilter";
 export { ChartsSection } from "./components/charts/ChartsSection";
 export { MonthlyBarChart } from "./components/charts/MonthlyBarChart";
 
@@ -46,26 +43,13 @@ export { useYearlyChartData } from "./hooks/useYearlyChartData";
 /* - Models - */
 
 export { ExpenseIcons, IncomeIcons } from "./model/categoryIcons";
-export {
-  TransactionTypeOptions,
-  PeriodOptions,
-  ExpenseOptions,
-  IncomeOptions,
-} from "./model/transactionOptions";
-export {
-  transactionFormVariants,
-  transactionListVariants,
-} from "./model/variants";
+export { TransactionTypeOptions, PeriodOptions, ExpenseOptions, IncomeOptions } from "./model/transactionOptions";
+export { transactionFormVariants, transactionListVariants } from "./model/variants";
 
 /* - Services - */
 
 export { syncTransactionsFromBank } from "./services/pluggyService";
-export {
-  createTransaction,
-  getTransactions,
-  updateTransaction,
-  deleteTransaction,
-} from "./services/transactionService";
+export { createTransaction, getTransactions, updateTransaction, deleteTransaction } from "./services/transactionService";
 
 /* - Utils - */
 

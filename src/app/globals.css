@@ -1,0 +1,185 @@
+@import "tailwindcss";
+
+/* - Habilitando o tema escuro - */
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* - Definindo tokens de tema e breakpoints do Tailwind - */
+
+@theme {
+  --font-sans: var(--font-plus-jakarta), var(--font-inter), system-ui, -apple-system, sans-serif;
+  --breakpoint-md: 1024px;
+  --breakpoint-lg: 1920px;
+}
+
+@custom-variant sm {
+  @media (min-width: 640px) and (max-width: 1023px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
+/* - Corrigindo o estilo do autofill do navegador - */
+
+input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px rgba(241, 245, 249, 1) inset;
+  -webkit-text-fill-color: #1e293b !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgba(241, 245, 249, 1) inset;
+  -webkit-text-fill-color: #1e293b !important;
+}
+
+/* - Ícone do calendário nos campos claros - */
+
+::-webkit-calendar-picker-indicator {
+  filter: none;
+}
+
+/* - Scrollbar limpa e moderna - */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.55);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.2);
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.35);
+}
+
+html,
+body {
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: var(--font-sans);
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* - Seleção de texto na cor da marca - */
+
+::selection {
+  background-color: rgba(129, 140, 248, 0.35);
+  color: inherit;
+}
+
+/* - Foco acessível e consistente em elementos interativos - */
+
+:where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    [role="button"],
+    [tabindex]:not([tabindex="-1"])
+  ):focus-visible {
+  outline: 2px solid rgba(129, 140, 248, 0.7);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+/* - Esconde a barra de rolagem mantendo o scroll - */
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* - Respeita usuários que preferem menos movimento - */
+
+@media (prefers-reduced-motion: reduce) {
+  html,
+  body {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* - Autofill fix para os campos claros sobre o fundo escuro - */
+.dark input:-webkit-autofill,
+.dark input:-webkit-autofill:hover,
+.dark input:-webkit-autofill:focus {
+  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.95) inset;
+  -webkit-text-fill-color: #1e293b !important;
+}
+
+/* - Alternância de tema: variação sutil de brilho sobre o visual glass - */
+
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  background-color: transparent;
+  transition: background-color 300ms ease;
+}
+
+html:not(.dark) body::after {
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+/* - Subtle shimmer for skeletons - */
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(148, 163, 184, 0.12) 25%,
+    rgba(148, 163, 184, 0.24) 50%,
+    rgba(148, 163, 184, 0.12) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(129, 140, 248, 0.12) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}

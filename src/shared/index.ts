@@ -9,6 +9,7 @@ export { Pagination } from "./components/Pagination";
 /* - Context - */
 
 export { ThemeContext } from "./context/ThemeContext";
+export { ToastProvider, useToast } from "./context/ToastContext";
 
 /* - Hooks - */
 
@@ -22,7 +23,11 @@ export { TermsOfUse } from "./pages/TermsOfUse";
 
 /* - Utils - */
 
-export { formatTodayString, calculatePeriod } from "./utils/date";
+export {
+  formatTodayString,
+  parseTransactionDate,
+  calculatePeriod,
+} from "./utils/date";
 export { masks } from "./utils/masks";
 export { regex } from "./utils/regex";
 export { type Theme } from "./utils/theme";

@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useState, useEffect, type ReactNode } from "react";
 
 interface MobileContextType {
@@ -34,6 +36,9 @@ const MobileProvider = ({ children }: { children: ReactNode }) => {
   // 1. Definindo o layout baseado no tamanho da tela
 
   const getScreenState = () => {
+    if (typeof window === "undefined") {
+      return { isMobile: false, isLandscape: false };
+    }
     const width = window.innerWidth;
     const height = window.innerHeight;
 
@@ -43,7 +48,11 @@ const MobileProvider = ({ children }: { children: ReactNode }) => {
     return { isMobile, isLandscape };
   };
 
-  // 2. Redefinindo para o layout escolhido
+  // 2. Guardando o layout atual
+
+  const [{ isMobile, isLandscape }, setScreenState] = useState(getScreenState);
+
+  // 3. Redefinindo para o layout escolhido
 
   useEffect(() => {
     const handleResize = () => setScreenState(getScreenState());
@@ -53,8 +62,6 @@ const MobileProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   /* - Definições - */
-
-  const [{ isMobile, isLandscape }, setScreenState] = useState(getScreenState);
 
   return (
     <MobileContext.Provider

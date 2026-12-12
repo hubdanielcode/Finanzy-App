@@ -7,10 +7,7 @@ export { RecoverPassword } from "./components/RecoverPassword";
 
 /* - Context - */
 
-export {
-  AuthenticationContext,
-  AuthenticationProvider,
-} from "./context/AuthenticationContext";
+export { AuthenticationContext, AuthenticationProvider } from "./context/AuthenticationContext";
 
 /* - Hooks - */
 

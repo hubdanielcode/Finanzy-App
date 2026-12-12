@@ -10,16 +10,43 @@ const formatTodayString = (): string => {
   return `${year}-${month}-${day}`;
 };
 
-const calculatePeriod = (transactionDate: string): PeriodType => {
-  const now = new Date();
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+const parseTransactionDate = (dateStr: string): Date | null => {
+  if (!dateStr) return null;
 
-  const [year, month, day] = transactionDate.split("-").map(Number);
+  const datePart = dateStr.slice(0, 10);
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datePart);
+  if (!match) return null;
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+
   const date = new Date(year, month - 1, day);
-  date.setHours(0, 0, 0, 0);
+  if (
+    Number.isNaN(date.getTime()) ||
+    date.getFullYear() !== year ||
+    date.getMonth() !== month - 1 ||
+    date.getDate() !== day
+  ) {
+    return null;
+  }
 
-  const diffTime = today.getTime() - date.getTime();
-  const diffDays = Math.floor(diffTime / (24 * 60 * 60 * 1000));
+  return date;
+};
+
+const calculatePeriod = (transactionDate: string): PeriodType => {
+  const parsed = parseTransactionDate(transactionDate);
+  if (!parsed) return "Hoje";
+
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const txUtc = Date.UTC(
+    parsed.getFullYear(),
+    parsed.getMonth(),
+    parsed.getDate(),
+  );
+
+  const diffDays = Math.max(0, Math.round((todayUtc - txUtc) / 86_400_000));
 
   if (diffDays === 0) return "Hoje";
   if (diffDays <= 7) return "Última Semana";
@@ -32,4 +59,4 @@ const calculatePeriod = (transactionDate: string): PeriodType => {
   return "Mais de um ano";
 };
 
-export { formatTodayString, calculatePeriod };
+export { formatTodayString, parseTransactionDate, calculatePeriod };

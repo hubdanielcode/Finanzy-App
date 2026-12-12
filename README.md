@@ -1,448 +1,184 @@
 # 💰 Finanzy
 
-Aplicação web de **gestão financeira pessoal** desenvolvida com React e TypeScript, permitindo controle de receitas e despesas com autenticação segura, atualização em tempo real e interface totalmente responsiva.
-
-O projeto foi desenvolvido com foco em boas práticas de arquitetura frontend, organização escalável por features e integração com backend via BaaS.
+Dashboard de **gestão financeira pessoal** construído com **Next.js 16 (App Router)**, TypeScript, Tailwind CSS v4 e Supabase. O app permite controlar receitas e despesas, acompanhar o saldo em tempo real e visualizar a evolução financeira em gráficos interativos.
 
 🔗 Deploy: https://finanzy-app.vercel.app/  
 🔗 Repositório: https://github.com/hubdanielcode/Finanzy-App
 
 ---
 
-## 🚀 Demonstração
+## 🚀 Funcionalidades
 
-O sistema permite:
-
-- Cadastro e autenticação de usuários
-- Registro de receitas e despesas
-- Cálculo automático do saldo total
-- Atualização dinâmica de transações
-- Persistência de sessão
-- Interface responsiva para desktop e mobile
-- Dashboard com gráficos financeiros interativos
-- Filtros de período e ano nos gráficos
-
----
-
-## 🏗️ Arquitetura e Decisões Técnicas
-
-O projeto foi estruturado seguindo o padrão de organização por **features**, promovendo escalabilidade e separação de responsabilidades:
-
-- `features/authentication`
-- `features/transactions`
-- `shared`
-- `services`
-- `context`
-- `utils`
-
-### Principais decisões técnicas:
-
-- Separação clara entre lógica, UI e serviços
-- Context API para gerenciamento de estado
-- Camada de services para comunicação com o Supabase
-- Componentização reutilizável
-- Hooks customizados para abstração de lógica
-- Estrutura preparada para crescimento e manutenção futura
+- Cadastro, login, recuperação de senha e sessão persistente
+- CRUD completo de transações (título, valor, tipo, categoria e data)
+- Cálculo automático de entradas, saídas e saldo
+- Filtros por período, categoria e tipo
+- Paginação com seletor de itens por página
+- Gráficos de entradas/saídas por mês, saldo mensal e categorias
+- Integração com Open Finance via Pluggy (sincronização de transações)
+- Layout responsivo para desktop, mobile e mobile landscape
+- Tema claro/escuro, notificações (toasts) e animações com Motion
+- Testes automatizados com Vitest e React Testing Library
 
 ---
 
-## 🔐 Autenticação
+## 🧱 Stack
 
-Implementada com Supabase utilizando:
-
-- Registro e login com e-mail e senha
-- Autenticação baseada em JWT
-- Persistência automática de sessão
-- Proteção de rotas privadas
-- Isolamento de dados por usuário autenticado
-
-Cada usuário visualiza exclusivamente suas próprias transações.
-
----
-
-## ⚙️ Funcionalidades
-
-✔ CRUD completo de transações  
-✔ Cálculo automático de saldo  
-✔ Paginação de dados  
-✔ Filtros dinâmicos  
-✔ Feedback visual de ações  
-✔ Validação de formulários  
-✔ Layout adaptado para mobile (incluindo orientação landscape)  
-✔ Dashboard com gráficos de Entradas e Saídas por mês  
-✔ Gráfico de Saldo mensal  
-✔ Gráficos de categorias de Entrada e Saída  
-✔ Filtro de ano nos gráficos mensais  
-✔ Filtro de período nos gráficos de categorias  
-✔ Página dedicada de gráficos (`/charts`)  
-✔ Testes automatizados com Vitest e React Testing Library  
-✔ Conexão direta com bancos reais
+| Camada | Tecnologia |
+| :--- | :--- |
+| Framework | Next.js 16 (App Router) |
+| Linguagem | TypeScript |
+| Estilos | Tailwind CSS v4 + PostCSS |
+| UI/Animação | Motion (Framer Motion), Lucide Icons |
+| Gráficos | Recharts |
+| Backend/Auth | Supabase (Postgres, Auth, Edge Functions) |
+| Integração bancária | Pluggy Connect |
+| Testes | Vitest + Testing Library + jsdom |
 
 ---
 
-## 📊 Gráficos e Visualizações
+## 🏗️ Arquitetura
 
-O dashboard conta com uma seção de gráficos acessível tanto no desktop quanto em mobile:
+O App Router (`src/app/`) é uma camada fina de rotas, layouts e metadata. Toda a lógica de domínio fica organizada por feature em `src/features/`, e primitivas compartilhadas em `src/shared/`.
 
-- **Entradas e Saídas por Mês** — gráfico de barras com filtro por ano, gerado dinamicamente a partir das transações do usuário
-- **Saldo por Mês** — gráfico de linha mostrando a evolução do saldo ao longo do tempo
-- **Categorias de Saída** — gráfico de pizza com distribuição das despesas por categoria, com filtro por período
-- **Categorias de Entrada** — gráfico de pizza com distribuição das receitas por categoria, com filtro por período
-
-Os dados são calculados via hooks customizados (`useYearlyChartData`, `useBalanceChartData`, `useCategoryChartData`) e atualizados em tempo real conforme as transações do usuário.
-
----
-
-## 🧪 Testes
-
-O projeto conta com uma suíte de testes automatizados cobrindo os principais componentes, hooks e utilitários:
-
-- **Componentes** — `ChartsSection`, `ChartFilter`, `CategoryPieChart`
-- **Hooks** — `useYearlyChartData`, `useBalanceChartData`
-- **Utilitários** — `formatTodayString`, `calculatePeriod`
-- **Opções e constantes** — `TransactionOptions`
-
-Os testes utilizam `renderHook` para hooks, mocks do `recharts` e `vi.useFakeTimers()` para testes de data.
-
----
-
-## 🛠️ Tecnologias Utilizadas
-
-- React (Vite)
-- TypeScript
-- Tailwind CSS
-- Recharts
-- Supabase (Autenticação e Banco de Dados)
-- Vitest + React Testing Library
-- Vercel (Deploy e hospedagem)
-- Git & GitHub
-
----
-
-## ▶️ Executando Localmente
-
-Clone o repositório:
-
+```text
+src/
+├── app/                          # Rotas, layouts e metadata (Next.js App Router)
+│   ├── layout.tsx                # Fontes, Providers e scripts globais
+│   ├── page.tsx                  # "/" -> Login
+│   ├── cadastro/                 # "/cadastro" -> Cadastro
+│   ├── recuperar-senha/          # "/recuperar-senha" -> Recuperação de senha
+│   ├── politica-de-privacidade/
+│   ├── termos-de-uso/
+│   └── (protected)/              # Área autenticada (ProtectedRoute + TransactionProvider)
+│       ├── pagina-principal/     # Dashboard
+│       └── graficos/             # Página dedicada de gráficos
+├── features/
+│   ├── authentication/           # Login, cadastro, recuperação, contexto e proteção de rotas
+│   └── transactions/             # Transações, filtros, gráficos, mobile e services
+└── shared/                       # Componentes, contextos, hooks e utils reutilizáveis
 ```
+
+Decisões principais:
+
+- **Separação por feature** — cada domínio concentra componentes, hooks, modelo e services.
+- **Context API** para autenticação, transações, tema e estado de layout mobile.
+- **Camada de services** isolando o acesso ao Supabase (transações e Pluggy).
+- **Rotas protegidas** via `(protected)/layout.tsx` + `ProtectedRoute`.
+- **Período derivado da data** no momento da leitura/filtro, mantendo a coluna `period` por compatibilidade.
+
+Detalhes da migração de Vite/React Router para Next.js estão em [`MIGRATION_TO_NEXTJS.md`](./MIGRATION_TO_NEXTJS.md).
+
+---
+
+## 🔐 Autenticação e segurança
+
+- Login com e-mail/senha via Supabase Auth (JWT).
+- Sessão em `localStorage` com “Lembre-me” ou em `sessionStorage` sem ele.
+- Redirecionamento automático de usuários não autenticados.
+- **RLS (Row Level Security)** garante que cada usuário acesse apenas seus próprios dados; políticas documentadas em [`supabase/migrations/`](./supabase/migrations/).
+- Operações de atualização/exclusão são escopadas por `id` **e** `user_id` no service.
+- Segredos da Pluggy permanecem apenas nas Edge Functions (nunca no bundle do cliente).
+- Sincronização Pluggy valida a propriedade da conta/item antes de gravar, e `external_id` é único **por usuário**.
+
+---
+
+## ⚙️ Variáveis de ambiente
+
+Crie um arquivo `.env.local` na raiz:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=https://<seu-projeto>.supabase.co
+NEXT_PUBLIC_SUPABASE_ANON_KEY=<sua-anon-key>
+NEXT_PUBLIC_REDIRECT_URL=http://localhost:3000
+```
+
+> Apenas variáveis `NEXT_PUBLIC_*` são expostas ao cliente. Nunca coloque a `service_role` key nem credenciais da Pluggy nesse arquivo.
+
+### Edge Functions (secrets no Supabase)
+
+```bash
+supabase secrets set \
+  PLUGGY_CLIENT_ID=<client-id> \
+  PLUGGY_CLIENT_SECRET=<client-secret> \
+  ALLOWED_ORIGIN=https://seu-dominio.com
+```
+
+`SUPABASE_URL` e `SUPABASE_ANON_KEY` são injetadas automaticamente pelo runtime do Supabase. `ALLOWED_ORIGIN` define a origem permitida pelo CORS (padrão local: `http://localhost:3000`).
+
+---
+
+## ▶️ Executando localmente
+
+Pré-requisitos: Node.js 20+ e npm.
+
+```bash
 git clone https://github.com/hubdanielcode/Finanzy-App.git
 cd Finanzy-App
-```
-
-Instale as dependências:
-
-```
 npm install
 ```
 
-Crie um arquivo `.env` com suas credenciais do Supabase:
+Configure o `.env.local` conforme acima e inicie o servidor:
 
-```
-VITE_SUPABASE_URL=your_url
-VITE_SUPABASE_ANON_KEY=your_key
-```
-
-Execute a aplicação:
-
-```
+```bash
 npm run dev
 ```
 
-Acesse no navegador:
+Acesse: http://localhost:3000
 
-```
-http://localhost:5173
-```
+### Banco de dados e Edge Functions
 
-Execute os testes:
+```bash
+# Aplica as migrations (inclui RLS e índices)
+supabase db push
 
-```
-npm run test
+# Publica as funções de integração com a Pluggy
+supabase functions deploy pluggy-auth
+supabase functions deploy pluggy-sync
 ```
 
 ---
 
-## 🧠 Conceitos Aplicados
+## 🧪 Scripts
 
-- Componentização
-- Organização escalável por features
-- Gerenciamento de estado com Hooks e Context API
-- Autenticação JWT
-- Integração com Backend as a Service (BaaS)
-- Persistência de sessão
-- Visualização de dados com gráficos interativos
-- Testes automatizados de componentes, hooks e utilitários
-- Boas práticas de estruturação de projeto frontend
+| Script | Descrição |
+| :--- | :--- |
+| `npm run dev` | Servidor de desenvolvimento (Next.js + webpack) |
+| `npm run build` | Build de produção |
+| `npm start` | Executa o build de produção |
+| `npm run lint` | ESLint em todo o projeto |
+| `npm test` | Vitest em modo watch |
+| `npm run test:ui` | Vitest com interface |
+
+Verificação completa recomendada antes de abrir PR:
+
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+npx vitest run
+```
+
+Os testes usam credenciais fictícias do Supabase e mocks do App Router, portanto não exigem segredos reais.
 
 ---
 
-## 📂 Estrutura do Projeto
+## 📊 Gráficos
 
-```
-Dashboard de Gestão Financeira/
-├── .git/
-├── node_modules/
-├── public/
-│   └── FinanzyLogo.png
-│
-├── src/
-│   ├── assets/
-│   │   └── images/
-│   │       └── mascote.png
-│   │
-│   ├── features/
-│   │   ├── authentication/
-│   │   │   ├── components/
-│   │   │   │   ├── Authentication.tsx
-│   │   │   │   ├── Login.tsx
-│   │   │   │   ├── ProtectedRoute.tsx
-│   │   │   │   └── RecoverPassword.tsx
-│   │   │   │
-│   │   │   ├── context/
-│   │   │   │   └── AuthenticationContext.tsx
-│   │   │   │
-│   │   │   ├── hooks/
-│   │   │   │   └── useAuthenticationContext.ts
-│   │   │   │
-│   │   │   └── index.ts
-│   │   │
-│   │   └── transactions/
-│   │       ├── components/
-│   │       │   ├── charts/
-│   │       │   │   ├── BalanceLineChart.tsx
-│   │       │   │   ├── CategoryPieChart.tsx
-│   │       │   │   ├── ChartFilter.tsx
-│   │       │   │   ├── ChartsSection.tsx
-│   │       │   │   └── MonthlyBarChart.tsx
-│   │       │   │
-│   │       │   ├── mobile/
-│   │       │   │   ├── mobile-deafault/
-│   │       │   │   │    ├── MobileActionBar.tsx
-│   │       │   │   │    ├── MobileFilter.tsx
-│   │       │   │   │    └── MobileTransactionList.tsx
-│   │       │   │   │
-│   │       │   │   └──mobile-landscape/
-│   │       │   │       └──LandscapeUniqueTransactions.tsx
-│   │       │   │
-│   │       │   ├── Filter.tsx
-│   │       │   ├── Modal.tsx
-│   │       │   ├── PluggyConnect.tsx
-│   │       │   ├── TransactionCards.tsx
-│   │       │   ├── TransactionForm.tsx
-│   │       │   ├── TransactionList.tsx
-│   │       │   └── UniqueTransaction.tsx
-│   │       │
-│   │       ├── context/
-│   │       │   └── MobileContext.tsx
-│   │       │   └── TransactionContext.tsx
-│   │       │
-│   │       ├── hooks/
-│   │       │   ├── useBalanceChartData.ts
-│   │       │   ├── useCategoryChartData.ts
-│   │       │   ├── useClickOutside.ts
-│   │       │   ├── useMobileContext.ts
-│   │       │   ├── useTransactionContext.ts
-│   │       │   └── useYearlyChartData.ts
-│   │       │
-│   │       ├── model/
-│   │       │   ├── categoryIcons.ts
-│   │       │   ├── transactionOptions.ts
-│   │       │   ├── transactionTypes.ts
-│   │       │   └── variants.ts
-│   │       │
-│   │       ├── services/
-│   │       │   ├── pluggyService.ts
-│   │       │   └── transactionService.ts
-│   │       │
-│   │       ├── utils/
-│   │       │    ├── formatCurrency.ts
-│   │       │    ├── formatPrivateCurrency.ts
-│   │       │    ├── monthlyOptions.ts
-│   │       │    └── paginationDropdownOptions.ts
-│   │       │
-│   │       └── index.ts
-│   │
-│   ├── shared/
-│   │   ├── components/
-│   │   │   ├── Footer.tsx
-│   │   │   ├── Header.tsx
-│   │   │   ├── MainContent.tsx
-│   │   │   ├── NewUserModal.tsx
-│   │   │   └── Pagination.tsx
-│   │   │
-│   │   ├── context/
-│   │   │    └── ThemeContex.tsx
-│   │   │
-│   │   ├── hooks/
-│   │   │    └── useThemeContex.ts
-│   │   │
-│   │   ├── pages/
-│   │   │   ├── Missing.tsx
-│   │   │   ├── PrivacyPolicy.tsx
-│   │   │   └── TermsOfUse.tsx
-│   │   │
-│   │   ├── utils/
-│   │   │   ├── date.ts
-│   │   │   ├── masks.ts
-│   │   │   ├── regex.ts
-│   │   │   └── theme.ts
-│   │   │
-│   │   └── index.ts
-│   │
-│   ├── App.tsx
-│   ├── index.css
-│   └── main.tsx
-│
-│── supabase/
-│   ├── .temp/
-│   │    └── cli-latest
-│   │
-│   ├── functions/
-│   │   ├── pluggy-auth/
-│   │   │    └── index.ts
-│   │   │
-│   │   ├── shared/
-│   │   │     └── cors.ts
-│   │   │
-│   │   └── deno.jsonc
-│   │
-│   └── supabase.ts
-│
-├── tests/
-│   ├── features/
-│   │   ├── authentication/
-│   │   │   ├── components/
-│   │   │   │   ├── Authentication.test.tsx
-│   │   │   │   ├── Login.test.tsx
-│   │   │   │   ├── ProtectedRoute.test.tsx
-│   │   │   │   └── RecoverPassword.test.tsx
-│   │   │   │
-│   │   │   ├── context/
-│   │   │   │   └── AuthenticationContext.test.tsx
-│   │   │   │
-│   │   │   └── hooks/
-│   │   │       └── useAuthenticationContext.test.ts
-│   │   │
-│   │   └── transactions/
-│   │       ├── components/
-│   │       │   ├── charts/
-│   │       │   │   ├── BalanceLineChart.test.tsx
-│   │       │   │   ├── CategoryPieChart.test.tsx
-│   │       │   │   ├── ChartFilter.test.tsx
-│   │       │   │   ├── ChartsSection.test.tsx
-│   │       │   │   └── MonthlyBarChart.test.tsx
-│   │       │   │
-│   │       │   ├── mobile/
-│   │       │   │   ├── mobile-deafault/
-│   │       │   │   │    ├── MobileActionBar.test.tsx
-│   │       │   │   │    ├── MobileFilter.test.tsx
-│   │       │   │   │    └── MobileTransactionList.test.tsx
-│   │       │   │   │
-│   │       │   │   └──mobile-landscape/
-│   │       │   │       └──LandscapeUniqueTransactions.test.tsx
-│   │       │   │
-│   │       │   ├── Filter.test.tsx
-│   │       │   ├── Modal.test.tsx
-│   │       │   ├── PluggyConnect.test.tsx
-│   │       │   ├── TransactionCards.test.tsx
-│   │       │   ├── TransactionForm.test.tsx
-│   │       │   ├── TransactionList.test.tsx
-│   │       │   └── UniqueTransaction.test.tsx
-│   │       │
-│   │       ├── context/
-│   │       │   └── MobileContext.test.tsx
-│   │       │   └── TransactionContext.test.tsx
-│   │       │
-│   │       ├── hooks/
-│   │       │   ├── useBalanceChartData.test.ts
-│   │       │   ├── useCategoryChartData.test.ts
-│   │       │   ├── useClickOutside.test.ts
-│   │       │   ├── useMobileContext.test.ts
-│   │       │   ├── useTransactionContext.test.ts
-│   │       │   └── useYearlyChartData.test.ts
-│   │       │
-│   │       ├── model/
-│   │       │   ├── categoryIcons.test.ts
-│   │       │   └── transactionOptions.test.ts
-│   │       │
-│   │       ├── services/
-│   │       │   ├── pluggyService.test.ts
-│   │       │   └── transactionService.test.ts
-│   │       │
-│   │       └── utils/
-│   │          ├── formatCurrency.test.ts
-│   │          ├── formatPrivateCurrency.test.ts
-│   │          └── paginationDropdownOptions.test.ts
-│   │
-│   ├── shared/
-│   │   ├── components/
-│   │   │   ├── Footer.test.tsx
-│   │   │   ├── Header.test.tsx
-│   │   │   ├── MainContent.test.tsx
-│   │   │   ├── NewUserModal.test.tsx
-│   │   │   └── Pagination.test.tsx
-│   │   │
-│   │   ├── context/
-│   │   │    └── ThemeContex.test.tsx
-│   │   │
-│   │   ├── hooks/
-│   │   │    └── useThemeContex.test.ts
-│   │   │
-│   │   ├── pages/
-│   │   │   ├── Missing.test.tsx
-│   │   │   ├── PrivacyPolicy.test.tsx
-│   │   │   └── TermsOfUse.test.tsx
-│   │   │
-│   │   └── utils/
-│   │       ├── date.test.ts
-│   │       ├── masks.test.ts
-│   │       ├── regex.test.ts
-│   │       └── theme.test.ts
-│   │
-│   └── setup.ts
-│
-├── .env
-├── .gitignore
-├── eslint.config.js
-├── index.html
-├── package-lock.json
-├── package.json
-├── README.md
-├── tsconfig.app.json
-├── tsconfig.json
-├── tsconfig.node.json
-├── vercel.json
-└── vite.config.ts
-```
+- **Entradas e Saídas por Mês** — barras com filtro por ano.
+- **Saldo por Mês** — linha com evolução do saldo.
+- **Categorias de Saída/Entrada** — pizza com filtro por período.
+
+Os dados são derivados das transações via hooks (`useYearlyChartData`, `useBalanceChartData`, `useCategoryChartData`) e atualizados conforme o contexto de transações muda.
 
 ---
 
 ## 🌍 Deploy
 
-O projeto está publicado na Vercel, garantindo:
-
-- Deploy automático via GitHub
-- Build otimizado para produção
-- Ambiente seguro com variáveis de ambiente
-
----
-
-## 📱 Responsividade
-
-A aplicação possui adaptação para:
-
-- Desktop
-- Mobile padrão
-- Mobile em modo landscape
-
-Com componentes específicos para cada contexto de tela.
-
-## 📌 Observações
-
-Os dados financeiros são vinculados ao usuário autenticado.  
-Cada usuário visualiza apenas suas próprias transações.
+O projeto é compatível com a Vercel. Configure as variáveis `NEXT_PUBLIC_*` no painel do projeto e mantenha os segredos da Pluggy apenas no Supabase.
 
 ---
 
 ## 📄 Licença
 
-Este projeto é livre para fins de estudo, aprendizado e uso pessoal.
+Projeto livre para fins de estudo, aprendizado e uso pessoal.

@@ -1,4 +1,13 @@
-import { createContext, useState, type ReactNode } from "react";
+"use client";
+
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { getTheme, saveTheme, applyTheme, type Theme } from "../utils/theme";
 
 export interface ThemeContextType {
@@ -9,26 +18,25 @@ export interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | null>(null);
 
 const ThemeProvider = ({ children }: { children: ReactNode }) => {
-  const [theme, setTheme] = useState(getTheme);
-  console.error();
+  const [theme, setTheme] = useState<Theme>(getTheme);
 
-  const toggleTheme = () => {
-    const newTheme = theme === "Dark" ? "Light" : "Dark";
+  useEffect(() => {
+    applyTheme(theme);
+  }, [theme]);
 
-    setTheme(newTheme);
-    saveTheme(newTheme);
-    applyTheme(newTheme);
-  };
+  const toggleTheme = useCallback(() => {
+    setTheme((prevTheme) => {
+      const newTheme: Theme = prevTheme === "Dark" ? "Light" : "Dark";
+      saveTheme(newTheme);
+      applyTheme(newTheme);
+      return newTheme;
+    });
+  }, []);
+
+  const value = useMemo(() => ({ theme, toggleTheme }), [theme, toggleTheme]);
 
   return (
-    <ThemeContext.Provider
-      value={{
-        theme,
-        toggleTheme,
-      }}
-    >
-      {children}
-    </ThemeContext.Provider>
+    <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
   );
 };
 

@@ -1,14 +1,17 @@
 export type Theme = "Light" | "Dark";
 
-const getTheme = () => {
-  return (localStorage.getItem("Theme") as Theme) ?? "Light";
+const getTheme = (): Theme => {
+  if (typeof window === "undefined") return "Light";
+  return (window.localStorage.getItem("Theme") as Theme) ?? "Light";
 };
 
 const saveTheme = (Theme: Theme): void => {
-  localStorage.setItem(Theme, Theme);
+  if (typeof window === "undefined") return;
+  window.localStorage.setItem("Theme", Theme);
 };
 
 const applyTheme = (Theme: Theme) => {
+  if (typeof document === "undefined") return;
   document.documentElement.classList.toggle("dark", Theme === "Dark");
 };
 
