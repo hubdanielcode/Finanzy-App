@@ -3,7 +3,6 @@ import { UniqueTransaction } from "@/features/transactions";
 import { TransactionContext } from "@/features/transactions/context/TransactionContext";
 import type { Transaction } from "@/features/transactions/model/transactionTypes";
 import { vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import {
   ExpenseIcons,
@@ -54,28 +53,24 @@ const fakeExpenseTransaction: Transaction = {
 
 const renderIncomeComponent = () =>
   render(
-    <MemoryRouter>
-      <TransactionContext.Provider value={fakeContextValue}>
-        <UniqueTransaction
-          transaction={fakeIncomeTransaction}
-          ExpenseOptions={["Mercado", "Lazer"]}
-          IncomeOptions={["Salário", "Freelance"]}
-        />
-      </TransactionContext.Provider>
-    </MemoryRouter>,
+    <TransactionContext.Provider value={fakeContextValue}>
+      <UniqueTransaction
+        transaction={fakeIncomeTransaction}
+        ExpenseOptions={["Mercado", "Lazer"]}
+        IncomeOptions={["Salário", "Freelance"]}
+      />
+    </TransactionContext.Provider>,
   );
 
 const renderExpenseComponent = () =>
   render(
-    <MemoryRouter>
-      <TransactionContext.Provider value={fakeContextValue}>
-        <UniqueTransaction
-          transaction={fakeExpenseTransaction}
-          ExpenseOptions={["Mercado", "Lazer"]}
-          IncomeOptions={["Salário", "Freelance"]}
-        />
-      </TransactionContext.Provider>
-    </MemoryRouter>,
+    <TransactionContext.Provider value={fakeContextValue}>
+      <UniqueTransaction
+        transaction={fakeExpenseTransaction}
+        ExpenseOptions={["Mercado", "Lazer"]}
+        IncomeOptions={["Salário", "Freelance"]}
+      />
+    </TransactionContext.Provider>,
   );
 
 /* - Limpando mock entre os testes para evitar erros - */
@@ -183,7 +178,7 @@ test("should render the amount text in green", () => {
 
   const amount = screen.getByText(/3\.000,00/);
 
-  expect(amount).toHaveClass("text-green-600");
+  expect(amount).toHaveClass("text-emerald-400");
 });
 
 test("should render the amount text in red", () => {
@@ -191,7 +186,7 @@ test("should render the amount text in red", () => {
 
   const amount = screen.getByText(/800,00/);
 
-  expect(amount).toHaveClass("text-red-600");
+  expect(amount).toHaveClass("text-rose-400");
 });
 
 /* - Testando o label de tipo - */
@@ -207,11 +202,10 @@ test("should render the text 'Entrada' in green", () => {
 
   const badge = screen.getByText("Entrada");
 
-  expect(badge).toHaveClass("text-green-600");
-  expect(badge).toHaveClass("border-green-600");
-  expect(badge).toHaveClass("hover:border-green-800");
-  expect(badge).toHaveClass("bg-green-200");
-  expect(badge).toHaveClass("hover:bg-green-300");
+  expect(badge).toHaveClass("text-emerald-300");
+  expect(badge).toHaveClass("border-emerald-400/40");
+  expect(badge).toHaveClass("bg-emerald-500/15");
+  expect(badge).toHaveClass("hover:bg-emerald-500/25");
 });
 
 test("should render a paragraph with the text 'Saída'", () => {
@@ -225,11 +219,10 @@ test("should render the text 'Saída' in red", () => {
 
   const badge = screen.getByText("Saída");
 
-  expect(badge).toHaveClass("text-red-600");
-  expect(badge).toHaveClass("border-red-600");
-  expect(badge).toHaveClass("hover:border-red-800");
-  expect(badge).toHaveClass("bg-red-200");
-  expect(badge).toHaveClass("hover:bg-red-300");
+  expect(badge).toHaveClass("text-rose-300");
+  expect(badge).toHaveClass("border-rose-400/40");
+  expect(badge).toHaveClass("bg-rose-500/15");
+  expect(badge).toHaveClass("hover:bg-rose-500/25");
 });
 
 /* - Testando o botão de editar - */
@@ -245,8 +238,8 @@ test("should render edit button with a pen icon", () => {
 
   const editButtonIcon = screen.getByTestId("FaPenAlt");
 
-  expect(editButtonIcon).toHaveClass("hover:bg-gray-200");
-  expect(editButtonIcon).toHaveClass("hover:text-blue-600");
+  expect(editButtonIcon).toHaveClass("hover:bg-white/10");
+  expect(editButtonIcon).toHaveClass("hover:text-indigo-300");
 });
 
 test("should open modal when button is clicked", async () => {
@@ -295,8 +288,8 @@ test("should render delete button with a trash icon", () => {
 
   const deleteButtonIcon = screen.getByTestId("FaTrashAlt");
 
-  expect(deleteButtonIcon).toHaveClass("hover:bg-gray-200");
-  expect(deleteButtonIcon).toHaveClass("hover:text-red-600");
+  expect(deleteButtonIcon).toHaveClass("hover:bg-white/10");
+  expect(deleteButtonIcon).toHaveClass("hover:text-rose-300");
 });
 
 test("should call handleDeleteTransaction with correct id", async () => {

@@ -1,20 +1,23 @@
 import { render, screen } from "@testing-library/react";
 import { Login } from "@/features/authentication";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { supabaseTemp } from "@/../supabase/supabase";
+import { supabase, setRememberMePreference } from "@/../supabase/supabase";
 
-/* - Função para renderizar o componente com Router - */
+/* - Mock do router do Next - */
 
-const renderComponent = () =>
-  render(
-    <MemoryRouter>
-      <Login />
-    </MemoryRouter>,
-  );
+const { replaceMock } = vi.hoisted(() => ({ replaceMock: vi.fn() }));
 
-/* - Criando mock para simular a chamada do supabase nos testes - */
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: replaceMock }),
+}));
+
+const renderComponent = () => render(<Login />);
+
+/* - Digitação sem delay entre teclas: evita flakiness em máquinas lentas - */
+
+const type = (element: HTMLElement, text: string) =>
+  userEvent.type(element, text, { delay: null });
 
 vi.mock("@/../supabase/supabase", () => ({
   supabase: {
@@ -27,25 +30,8 @@ vi.mock("@/../supabase/supabase", () => ({
       ),
     },
   },
-  supabaseTemp: {
-    auth: {
-      signInWithPassword: vi.fn(() =>
-        Promise.resolve({
-          data: { user: { id: "123" }, session: {} },
-          error: null,
-        }),
-      ),
-      getSession: vi.fn(() =>
-        Promise.resolve({
-          data: { session: { access_token: "token123" } },
-          error: null,
-        }),
-      ),
-    },
-  },
+  setRememberMePreference: vi.fn(),
 }));
-
-/* - Mockando masks para deixar os valores passarem sem transformação - */
 
 vi.mock("@/shared", () => ({
   masks: {
@@ -56,32 +42,44 @@ vi.mock("@/shared", () => ({
   },
 }));
 
-/* - Limpando o mock entre os testes para evitar erros - */
-
 afterEach(() => {
   vi.clearAllMocks();
+  localStorage.clear();
+  sessionStorage.clear();
 });
 
-/* - Verificando se a função do supabase foi chamada corretamente - */
-
-test("should call supabaseTemp signInWithPassword with correct data", async () => {
+test("should call setRememberMe(false) and supabase signInWithPassword with correct data", async () => {
   renderComponent();
 
   const emailInput = screen.getByPlaceholderText("seu@email.com");
   const passwordInput = screen.getByPlaceholderText("••••••");
   const signInButton = screen.getByRole("button", { name: /Entrar/i });
 
-  await userEvent.type(emailInput, "user@gmail.com");
-  await userEvent.type(passwordInput, "userpassword");
+  await type(emailInput, "user@gmail.com");
+  await type(passwordInput, "userpassword");
   await userEvent.click(signInButton);
 
-  expect(supabaseTemp.auth.signInWithPassword).toHaveBeenCalledWith({
+  expect(setRememberMePreference).toHaveBeenCalledWith(false);
+  expect(supabase.auth.signInWithPassword).toHaveBeenCalledWith({
     email: "user@gmail.com",
     password: "userpassword",
   });
 });
 
-/* - Testando a logo - */
+test("should call setRememberMe(true) and persist rememberedEmail when checkbox is checked", async () => {
+  renderComponent();
+
+  await type(
+    screen.getByPlaceholderText("seu@email.com"),
+    "user@gmail.com",
+  );
+  await type(screen.getByPlaceholderText("••••••"), "userpassword");
+  await userEvent.click(screen.getByRole("checkbox"));
+  await userEvent.click(screen.getByRole("button", { name: /Entrar/i }));
+
+  expect(setRememberMePreference).toHaveBeenCalledWith(true);
+  expect(localStorage.getItem("rememberedEmail")).toBe("user@gmail.com");
+});
 
 test("should render Finanzy's Logo", () => {
   renderComponent();
@@ -89,40 +87,34 @@ test("should render Finanzy's Logo", () => {
   expect(screen.getByAltText("Logo")).toBeInTheDocument();
 });
 
-/* - Testando o título - */
-
 test("should render a title with the text 'Entrar'", () => {
   renderComponent();
 
   expect(screen.getByRole("heading", { name: "Entrar" })).toBeInTheDocument();
 });
 
-/* - Testando os inputs - */
-
 test("should render the 'Email' input and allow the user to type on it", async () => {
   renderComponent();
 
   const emailInput = screen.getByPlaceholderText("seu@email.com");
 
-  await userEvent.type(emailInput, "user@gmail.com");
+  await type(emailInput, "user@gmail.com");
   expect(emailInput).toHaveValue("user@gmail.com");
 });
 
-test("should render the 'Password' input and allow the user to type on it", async () => {
+test("should toggle password visibility between password and text", async () => {
   renderComponent();
 
   const passwordInput = screen.getByPlaceholderText("••••••");
-  const hidePasswordButton = screen.getByLabelText(
-    "Toggle Password Visibility Login",
-  );
+  const toggleButton = screen.getByLabelText("Toggle Password Visibility Login");
 
-  await userEvent.type(passwordInput, "userpassword");
+  expect(passwordInput).toHaveAttribute("type", "password");
+  await type(passwordInput, "userpassword");
   expect(passwordInput).toHaveValue("userpassword");
 
-  await userEvent.click(hidePasswordButton);
+  await userEvent.click(toggleButton);
+  expect(passwordInput).toHaveAttribute("type", "text");
 });
-
-/* - Testando o checkbox de lembre-me - */
 
 test("should render the remember me checkbox unchecked by default", () => {
   renderComponent();
@@ -140,8 +132,6 @@ test("should allow the user to check the remember me checkbox", async () => {
   expect(rememberMeCheckbox).toBeChecked();
 });
 
-/* - Testando o botão de login - */
-
 test("should render a button to allow the user to sign in", () => {
   renderComponent();
 
@@ -151,22 +141,18 @@ test("should render a button to allow the user to sign in", () => {
   expect(signInButton).not.toBeDisabled();
 });
 
-test("should allow user to sign in when all fields are filled", async () => {
+test("should navigate to /pagina-principal after successful sign in", async () => {
   renderComponent();
 
-  const emailInput = screen.getByPlaceholderText("seu@email.com");
-  const passwordInput = screen.getByPlaceholderText("••••••");
-
-  await userEvent.type(emailInput, "user@gmail.com");
-  await userEvent.type(passwordInput, "userpassword");
-
-  expect(emailInput).toHaveValue("user@gmail.com");
-  expect(passwordInput).toHaveValue("userpassword");
-
+  await type(
+    screen.getByPlaceholderText("seu@email.com"),
+    "user@gmail.com",
+  );
+  await type(screen.getByPlaceholderText("••••••"), "userpassword");
   await userEvent.click(screen.getByRole("button", { name: /Entrar/i }));
-});
 
-/* - Testando se há campos vazios - */
+  expect(replaceMock).toHaveBeenCalledWith("/pagina-principal");
+});
 
 test("should show error if one or more fields are empty", async () => {
   renderComponent();
@@ -178,21 +164,19 @@ test("should show error if one or more fields are empty", async () => {
   ).toBeInTheDocument();
 });
 
-/* - Testando credenciais inválidas - */
-
 test("should show error if password is not bound to email", async () => {
-  vi.mocked(supabaseTemp.auth.signInWithPassword).mockResolvedValueOnce({
+  vi.mocked(supabase.auth.signInWithPassword).mockResolvedValueOnce({
     data: { user: null, session: null },
     error: { message: "Invalid login credentials" } as any,
   });
 
   renderComponent();
 
-  await userEvent.type(
+  await type(
     screen.getByPlaceholderText("seu@email.com"),
     "user@gmail.com",
   );
-  await userEvent.type(screen.getByPlaceholderText("••••••"), "wrongpassword");
+  await type(screen.getByPlaceholderText("••••••"), "wrongpassword");
   await userEvent.click(screen.getByRole("button", { name: /Entrar/i }));
 
   expect(
@@ -200,16 +184,14 @@ test("should show error if password is not bound to email", async () => {
   ).toBeInTheDocument();
 });
 
-/* - Testando email inválido - */
-
 test("should show error if email format is invalid", async () => {
   renderComponent();
 
-  await userEvent.type(
+  await type(
     screen.getByPlaceholderText("seu@email.com"),
     "emailinvalido",
   );
-  await userEvent.type(screen.getByPlaceholderText("••••••"), "123456");
+  await type(screen.getByPlaceholderText("••••••"), "123456");
   await userEvent.click(screen.getByRole("button", { name: /Entrar/i }));
 
   expect(
@@ -217,66 +199,24 @@ test("should show error if email format is invalid", async () => {
   ).toBeInTheDocument();
 });
 
-/* - Testando o link para recuperação de senha - */
-
 test("should render a link with the text 'Esqueci minha senha'", () => {
   renderComponent();
 
   expect(screen.getByText("Esqueci minha senha")).toBeInTheDocument();
 });
 
-test("should redirect the user to recover password page upon click", async () => {
-  render(
-    <MemoryRouter initialEntries={["/"]}>
-      <Routes>
-        <Route
-          path="/"
-          element={<Login />}
-        />
-        <Route
-          path="/recuperar-senha"
-          element={
-            <div>
-              <h1>Recupere sua senha</h1>
-            </div>
-          }
-        />
-      </Routes>
-    </MemoryRouter>,
-  );
+test("should redirect the user to recover password page upon click", () => {
+  renderComponent();
 
-  await userEvent.click(screen.getByText("Esqueci minha senha"));
+  const recoverLink = screen.getByText("Esqueci minha senha");
 
-  expect(
-    screen.getByRole("heading", { name: "Recupere sua senha" }),
-  ).toBeInTheDocument();
+  expect(recoverLink.closest("a")).toHaveAttribute("href", "/recuperar-senha");
 });
 
-/* - Testando o link para página de cadastro - */
+test("should redirect the user to sign up page upon click", () => {
+  renderComponent();
 
-test("should redirect the user to sign up page upon click", async () => {
-  render(
-    <MemoryRouter initialEntries={["/"]}>
-      <Routes>
-        <Route
-          path="/"
-          element={<Login />}
-        />
-        <Route
-          path="/cadastro"
-          element={
-            <div>
-              <h1>Cadastre-se</h1>
-            </div>
-          }
-        />
-      </Routes>
-    </MemoryRouter>,
-  );
+  const signUpLink = screen.getByText("Cadastre-se");
 
-  await userEvent.click(screen.getByText("Cadastre-se"));
-
-  expect(
-    screen.getByRole("heading", { name: "Cadastre-se" }),
-  ).toBeInTheDocument();
+  expect(signUpLink.closest("a")).toHaveAttribute("href", "/cadastro");
 });

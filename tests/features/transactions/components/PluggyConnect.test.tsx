@@ -2,57 +2,36 @@ import { render } from "@testing-library/react";
 import { vi, beforeEach } from "vitest";
 import { PluggyConnect } from "@/features/transactions/components/PluggyConnect";
 
-/* - Hoisting dos mocks para garantir disponibilidade antes do vi.mock - */
+const { mockInvoke, mockWidgetInit, mockWidgetDestroy, mockPluggyConnectSDK } =
+  vi.hoisted(() => {
+    const mockWidgetInit = vi.fn();
+    const mockWidgetDestroy = vi.fn();
+    const mockPluggyConnectSDK = vi.fn().mockImplementation(function (
+      this: any,
+      config: Record<string, Function>,
+    ) {
+      Object.assign(this, config);
+      this.init = mockWidgetInit;
+      this.destroy = mockWidgetDestroy;
+    });
 
-const {
-  mockInvoke,
-  mockGetUser,
-  mockUpdate,
-  mockEq,
-  mockFrom,
-  mockWidgetInit,
-  mockPluggyConnectSDK,
-} = vi.hoisted(() => {
-  const mockEq = vi.fn();
-  const mockUpdate = vi.fn(() => ({ eq: mockEq }));
-  const mockFrom = vi.fn(() => ({ update: mockUpdate }));
-  const mockWidgetInit = vi.fn();
-  const mockPluggyConnectSDK = vi.fn().mockImplementation(function (
-    this: any,
-    config: Record<string, Function>,
-  ) {
-    Object.assign(this, config);
-    this.init = mockWidgetInit;
+    return {
+      mockInvoke: vi.fn(),
+      mockWidgetInit,
+      mockWidgetDestroy,
+      mockPluggyConnectSDK,
+    };
   });
-
-  return {
-    mockInvoke: vi.fn(),
-    mockGetUser: vi.fn(),
-    mockUpdate,
-    mockEq,
-    mockFrom,
-    mockWidgetInit,
-    mockPluggyConnectSDK,
-  };
-});
-
-/* - Mock do supabase - */
 
 vi.mock("../../../../supabase/supabase", () => ({
   supabase: {
     functions: { invoke: mockInvoke },
-    auth: { getUser: mockGetUser },
-    from: mockFrom,
   },
 }));
-
-/* - Mock do SDK do Pluggy - */
 
 vi.mock("pluggy-connect-sdk", () => ({
   PluggyConnect: mockPluggyConnectSDK,
 }));
-
-/* - Props base para os testes - */
 
 const defaultProps = {
   onSuccess: vi.fn(),
@@ -60,11 +39,9 @@ const defaultProps = {
   onClose: vi.fn(),
 };
 
-/* - Helpers para reduzir repetição nos testes - */
-
-const mockSuccessInvoke = (overrides = {}) => {
-  mockInvoke.mockResolvedValue({
-    data: { connectToken: "token-123", apiKey: "api-key-123", ...overrides },
+const mockSuccessAuth = (overrides = {}) => {
+  mockInvoke.mockResolvedValueOnce({
+    data: { connectToken: "token-123", ...overrides },
     error: null,
   });
 };
@@ -77,32 +54,21 @@ const captureSDKCallbacks = () => {
   ) {
     capturedConfig = config;
     this.init = mockWidgetInit;
+    this.destroy = mockWidgetDestroy;
   });
   return () => capturedConfig;
 };
-
-const mockFetchAccounts = (accounts: object[]) => {
-  vi.stubGlobal(
-    "fetch",
-    vi.fn().mockResolvedValue({
-      json: vi.fn().mockResolvedValue({ results: accounts }),
-    }),
-  );
-};
-
-/* - Limpando mocks entre os testes para evitar erros - */
 
 beforeEach(() => {
   vi.clearAllMocks();
   mockPluggyConnectSDK.mockImplementation(function (this: any) {
     this.init = mockWidgetInit;
+    this.destroy = mockWidgetDestroy;
   });
 });
 
-/* - Testando chamada de onError quando invoke retorna erro - */
-
-test("should call onError when invoke returns an error", async () => {
-  mockInvoke.mockResolvedValue({ data: null, error: new Error("falhou") });
+test("should call onError when pluggy-auth invoke returns an error", async () => {
+  mockInvoke.mockResolvedValueOnce({ data: null, error: new Error("falhou") });
 
   render(<PluggyConnect {...defaultProps} />);
 
@@ -115,10 +81,8 @@ test("should call onError when invoke returns an error", async () => {
   expect(mockWidgetInit).not.toHaveBeenCalled();
 });
 
-/* - Testando chamada de onError quando connectToken está ausente - */
-
 test("should call onError when connectToken is missing", async () => {
-  mockInvoke.mockResolvedValue({ data: { apiKey: "key" }, error: null });
+  mockInvoke.mockResolvedValueOnce({ data: {}, error: null });
 
   render(<PluggyConnect {...defaultProps} />);
 
@@ -129,25 +93,24 @@ test("should call onError when connectToken is missing", async () => {
   });
 });
 
-/* - Testando inicialização do widget com o connectToken correto - */
+test("should initialize widget with the connectToken and destroy on unmount", async () => {
+  mockSuccessAuth();
 
-test("should initialize widget with the correct connectToken", async () => {
-  mockSuccessInvoke();
-
-  render(<PluggyConnect {...defaultProps} />);
+  const { unmount } = render(<PluggyConnect {...defaultProps} />);
 
   await vi.waitFor(() => {
     expect(mockPluggyConnectSDK).toHaveBeenCalledWith(
       expect.objectContaining({ connectToken: "token-123" }),
     );
-    expect(mockWidgetInit).toHaveBeenCalled();
+    expect(mockWidgetInit).toHaveBeenCalledTimes(1);
   });
+
+  unmount();
+  expect(mockWidgetDestroy).toHaveBeenCalledTimes(1);
 });
 
-/* - Testando chamada de onError via callback do widget - */
-
 test("should call onError when widget triggers error callback", async () => {
-  mockSuccessInvoke();
+  mockSuccessAuth();
   const getCallbacks = captureSDKCallbacks();
 
   render(<PluggyConnect {...defaultProps} />);
@@ -159,10 +122,8 @@ test("should call onError when widget triggers error callback", async () => {
   expect(defaultProps.onError).toHaveBeenCalledWith("erro do widget");
 });
 
-/* - Testando chamada de onClose via callback do widget - */
-
 test("should call onClose when widget triggers close callback", async () => {
-  mockSuccessInvoke();
+  mockSuccessAuth();
   const getCallbacks = captureSDKCallbacks();
 
   render(<PluggyConnect {...defaultProps} />);
@@ -174,16 +135,13 @@ test("should call onClose when widget triggers close callback", async () => {
   expect(defaultProps.onClose).toHaveBeenCalled();
 });
 
-/* - Testando onSuccess com conta corrente (CHECKING_ACCOUNT) - */
-
-test("should call onSuccess with CHECKING_ACCOUNT id", async () => {
-  mockSuccessInvoke();
+test("should resolve account via pluggy-sync Edge Function on widget success", async () => {
+  mockSuccessAuth();
+  mockInvoke.mockResolvedValueOnce({
+    data: { accountId: "acc-checking" },
+    error: null,
+  });
   const getCallbacks = captureSDKCallbacks();
-  mockGetUser.mockResolvedValue({ data: { user: null } });
-  mockFetchAccounts([
-    { id: "acc-savings", subtype: "SAVINGS_ACCOUNT" },
-    { id: "acc-checking", subtype: "CHECKING_ACCOUNT" },
-  ]);
 
   render(<PluggyConnect {...defaultProps} />);
 
@@ -191,19 +149,19 @@ test("should call onSuccess with CHECKING_ACCOUNT id", async () => {
 
   await getCallbacks().onSuccess({ item: { id: "item-1" } });
 
+  expect(mockInvoke).toHaveBeenCalledWith("pluggy-sync", {
+    body: { action: "resolve-account", itemId: "item-1" },
+  });
   expect(defaultProps.onSuccess).toHaveBeenCalledWith("acc-checking");
 });
 
-/* - Testando fallback para a primeira conta quando não há CHECKING_ACCOUNT - */
-
-test("should call onSuccess with first account id when no CHECKING_ACCOUNT exists", async () => {
-  mockSuccessInvoke();
+test("should call onError when pluggy-sync fails to resolve account", async () => {
+  mockSuccessAuth();
+  mockInvoke.mockResolvedValueOnce({
+    data: null,
+    error: new Error("sync failed"),
+  });
   const getCallbacks = captureSDKCallbacks();
-  mockGetUser.mockResolvedValue({ data: { user: null } });
-  mockFetchAccounts([
-    { id: "acc-first", subtype: "SAVINGS_ACCOUNT" },
-    { id: "acc-second", subtype: "INVESTMENT" },
-  ]);
 
   render(<PluggyConnect {...defaultProps} />);
 
@@ -211,43 +169,8 @@ test("should call onSuccess with first account id when no CHECKING_ACCOUNT exist
 
   await getCallbacks().onSuccess({ item: { id: "item-2" } });
 
-  expect(defaultProps.onSuccess).toHaveBeenCalledWith("acc-first");
-});
-
-/* - Testando atualização do pluggy_account_id quando há usuário autenticado - */
-
-test("should update pluggy_account_id in database when user is authenticated", async () => {
-  mockSuccessInvoke();
-  const getCallbacks = captureSDKCallbacks();
-  mockGetUser.mockResolvedValue({ data: { user: { id: "user-42" } } });
-  mockFetchAccounts([{ id: "acc-checking", subtype: "CHECKING_ACCOUNT" }]);
-
-  render(<PluggyConnect {...defaultProps} />);
-
-  await vi.waitFor(() => expect(mockWidgetInit).toHaveBeenCalled());
-
-  await getCallbacks().onSuccess({ item: { id: "item-3" } });
-
-  expect(mockFrom).toHaveBeenCalledWith("users");
-  expect(mockUpdate).toHaveBeenCalledWith({
-    pluggy_account_id: "acc-checking",
-  });
-  expect(mockEq).toHaveBeenCalledWith("user_id", "user-42");
-});
-
-/* - Testando que o banco não é atualizado quando não há usuário autenticado - */
-
-test("should not update database when user is not authenticated", async () => {
-  mockSuccessInvoke();
-  const getCallbacks = captureSDKCallbacks();
-  mockGetUser.mockResolvedValue({ data: { user: null } });
-  mockFetchAccounts([{ id: "acc-checking", subtype: "CHECKING_ACCOUNT" }]);
-
-  render(<PluggyConnect {...defaultProps} />);
-
-  await vi.waitFor(() => expect(mockWidgetInit).toHaveBeenCalled());
-
-  await getCallbacks().onSuccess({ item: { id: "item-4" } });
-
-  expect(mockFrom).not.toHaveBeenCalled();
+  expect(defaultProps.onError).toHaveBeenCalledWith(
+    "Erro ao conectar conta bancária!",
+  );
+  expect(defaultProps.onSuccess).not.toHaveBeenCalled();
 });

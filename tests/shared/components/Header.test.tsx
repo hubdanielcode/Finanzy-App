@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
 import { afterEach, test, expect, vi } from "vitest";
 import { Header } from "@/shared/components/Header";
 
@@ -76,19 +75,6 @@ vi.mock("../../../supabase/supabase", () => {
   };
 });
 
-/* - Criando mock para o useNavigate - */
-
-const navigateMock = vi.fn();
-
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<any>("react-router-dom");
-
-  return {
-    ...actual,
-    useNavigate: () => navigateMock,
-  };
-});
-
 /* - Limpando os mocks entre os testes para evitar erro - */
 
 afterEach(() => {
@@ -97,12 +83,7 @@ afterEach(() => {
 
 /* - Criando a função para renderizar o componente - */
 
-const renderComponent = () =>
-  render(
-    <MemoryRouter>
-      <Header />
-    </MemoryRouter>,
-  );
+const renderComponent = () => render(<Header />);
 
 /* - Testando a logo - */
 

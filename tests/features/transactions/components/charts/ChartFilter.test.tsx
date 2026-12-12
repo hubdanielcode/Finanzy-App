@@ -125,7 +125,7 @@ test("should highlight the selected period on CategoryPieChartFilter", () => {
     />,
   );
 
-  expect(screen.getByText(PeriodOptions[0])).toHaveClass("bg-purple-200");
+  expect(screen.getByText(PeriodOptions[0])).toHaveClass("bg-indigo-500/20");
 });
 
 /* - Testando o fechamento do dropdown - */
@@ -250,7 +250,7 @@ test("should highlight the selected year on MonthlyBarChartFilter", () => {
     />,
   );
 
-  expect(screen.getByText(fakeYears[0])).toHaveClass("bg-purple-200");
+  expect(screen.getByText(fakeYears[0])).toHaveClass("bg-indigo-500/20");
 });
 
 /* - Testando o fechamento do dropdown - */

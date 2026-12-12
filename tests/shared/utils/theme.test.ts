@@ -23,16 +23,18 @@ test("should return 'Light' when theme is 'Light' in localStorage", () => {
   expect(getTheme()).toBe("Light");
 });
 
-/* - Testando o saveTheme - */
+/* - Testando o saveTheme (contrato round-trip com getTheme) - */
 
-test("should save 'Dark' theme in localStorage", () => {
+test("should save 'Dark' theme in localStorage under 'Theme' key", () => {
   saveTheme("Dark");
-  expect(localStorage.getItem("Dark")).toBe("Dark");
+  expect(localStorage.getItem("Theme")).toBe("Dark");
+  expect(getTheme()).toBe("Dark");
 });
 
-test("should save 'Light' theme in localStorage", () => {
+test("should save 'Light' theme in localStorage under 'Theme' key", () => {
   saveTheme("Light");
-  expect(localStorage.getItem("Light")).toBe("Light");
+  expect(localStorage.getItem("Theme")).toBe("Light");
+  expect(getTheme()).toBe("Light");
 });
 
 /* - Testando o applyTheme - */

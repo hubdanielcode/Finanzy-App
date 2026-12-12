@@ -23,9 +23,11 @@ vi.mock("@/../supabase/supabase", () => ({
       select: () => ({ eq: () => ({ order: fakeOrder }) }),
       insert: () => ({ select: () => ({ single: fakeSingle }) }),
       update: () => ({
-        eq: () => ({ select: () => ({ single: fakeSingle }) }),
+        eq: () => ({
+          eq: () => ({ select: () => ({ single: fakeSingle }) }),
+        }),
       }),
-      delete: () => ({ eq: fakeOrder }),
+      delete: () => ({ eq: () => ({ eq: fakeOrder }) }),
     }),
   },
 }));

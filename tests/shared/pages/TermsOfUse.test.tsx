@@ -3,21 +3,19 @@ import userEvent from "@testing-library/user-event";
 import { TermsOfUse } from "@/shared";
 import { vi } from "vitest";
 
-/* - Criando os mocks do react-router-dom - */
+/* - Criando os mocks do router do Next - */
 
-const mockNavigate = vi.fn();
-const mockLocation: { state: { from: string } | null } = { state: null };
+const { mockNavigate } = vi.hoisted(() => ({ mockNavigate: vi.fn() }));
 
-vi.mock("react-router-dom", () => ({
-  useNavigate: () => mockNavigate,
-  useLocation: () => mockLocation,
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: mockNavigate }),
 }));
 
 /* - Limpando os mocks entre os testes para evitar erros - */
 
 afterEach(() => {
   vi.clearAllMocks();
-  mockLocation.state = null;
+  window.history.replaceState({}, "", "/");
 });
 
 /* - Testando o título da página - */
@@ -182,7 +180,7 @@ test("should navigate to /cadastro when back button is clicked and state is null
 /* - Testando a navegação ao clicar em voltar com state - */
 
 test("should navigate to state.from when back button is clicked and state exists", async () => {
-  mockLocation.state = { from: "/login" };
+  window.history.replaceState({}, "", "/?from=/login");
   render(<TermsOfUse />);
   await userEvent.click(screen.getByRole("button", { name: /Voltar/i }));
   expect(mockNavigate).toHaveBeenCalledWith("/login");

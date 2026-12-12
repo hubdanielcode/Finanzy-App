@@ -1,8 +1,19 @@
 import { render, screen } from "@testing-library/react";
 import { ChartsSection } from "@/features/transactions";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
+
+/* - Mock do router do Next: a página atual controla o comportamento - */
+
+const { pushMock, pathnameState } = vi.hoisted(() => ({
+  pushMock: vi.fn(),
+  pathnameState: { current: "/graficos" },
+}));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock }),
+  usePathname: () => pathnameState.current,
+}));
 
 /* - Criando mock para simular o setIsMobileChartOpen - */
 
@@ -59,38 +70,21 @@ vi.mock("@/features/transactions/components/charts/ChartFilter", () => ({
 
 /* - Helpers de renderização - */
 
-const renderOnChartsPage = () =>
-  render(
-    <MemoryRouter initialEntries={["/graficos"]}>
-      <Routes>
-        <Route
-          path="/graficos"
-          element={<ChartsSection />}
-        />
-        <Route
-          path="/pagina-principal"
-          element={<div>Página Principal</div>}
-        />
-      </Routes>
-    </MemoryRouter>,
-  );
+const renderOnChartsPage = () => {
+  pathnameState.current = "/graficos";
+  return render(<ChartsSection />);
+};
 
-const renderOnOtherPage = () =>
-  render(
-    <MemoryRouter initialEntries={["/pagina-principal"]}>
-      <Routes>
-        <Route
-          path="/pagina-principal"
-          element={<ChartsSection />}
-        />
-      </Routes>
-    </MemoryRouter>,
-  );
+const renderOnOtherPage = () => {
+  pathnameState.current = "/pagina-principal";
+  return render(<ChartsSection />);
+};
 
 /* - Limpando mocks entre os testes para evitar erros - */
 
 afterEach(() => {
   vi.clearAllMocks();
+  pathnameState.current = "/graficos";
 });
 
 /* - Testando renderização do header - */
@@ -140,7 +134,7 @@ test("should navigate to /pagina-principal when close button is clicked on /graf
 
   await userEvent.click(screen.getByLabelText("close-charts"));
 
-  expect(screen.getByText("Página Principal")).toBeInTheDocument();
+  expect(pushMock).toHaveBeenCalledWith("/pagina-principal");
 });
 
 /* - Testando chamada de setIsMobileChartOpen ao fechar fora da página /graficos - */

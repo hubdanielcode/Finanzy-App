@@ -1,100 +1,86 @@
 import { render, screen } from "@testing-library/react";
-import { ProtectedRoute, Login } from "@/features/authentication";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { ProtectedRoute } from "@/features/authentication";
 import type { Session } from "@supabase/supabase-js";
 import { vi } from "vitest";
 
-/* - Criando o mock do supabase necessário para renderizar o login - */
+/* - Estado mutável compartilhado com o mock do contexto - */
 
-vi.mock("@/supabase/supabase", () => ({
-  supabase: {
-    auth: {
-      signInWithPassword: vi.fn(),
-      getSession: vi.fn(),
-      onAuthStateChange: vi.fn().mockReturnValue({
-        subscription: { unsubscribe: vi.fn() },
-      }),
-    },
+const { replaceMock, authState } = vi.hoisted(() => ({
+  replaceMock: vi.fn(),
+  authState: {
+    session: null as Session | null,
+    isAuthLoading: false,
   },
 }));
 
-/* - Criando uma sessão fake para simular usuário autenticado - */
+/* - Mock do router do Next - */
 
-const simulatedSession: Session = {
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: replaceMock }),
+}));
+
+/* - Mock do contexto de autenticação - */
+
+vi.mock("@/features/authentication/hooks/useAuthenticationContext", () => ({
+  useAuthenticationContext: () => authState,
+}));
+
+/* - Sessão fake para simular usuário autenticado - */
+
+const simulatedSession = {
   access_token: "fake-access-token",
   expires_in: 3600,
   refresh_token: "fake-refresh-token",
   token_type: "bearer",
-  user: {
-    id: "123",
-    aud: "authenticated",
-    role: "authenticated",
-    email: "email@example.com",
-    email_confirmed_at: undefined,
-    phone: undefined,
-    phone_confirmed_at: undefined,
-    confirmation_sent_at: undefined,
-    confirmed_at: undefined,
-    last_sign_in_at: undefined,
-    app_metadata: {},
-    user_metadata: {},
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString(),
-  },
-};
+  user: { id: "123" },
+} as unknown as Session;
 
 afterEach(() => {
   vi.clearAllMocks();
+  authState.session = null;
+  authState.isAuthLoading = false;
 });
 
-/* - Testando o redirecionamento para a página de login quando não há sessão - */
+/* - Sem sessão: redireciona e não renderiza o conteúdo - */
 
 test("should redirect user to login page when session is null", () => {
   render(
-    <MemoryRouter initialEntries={["/dashboard"]}>
-      <Routes>
-        <Route element={<ProtectedRoute session={null} />}>
-          <Route
-            path="/dashboard"
-            element={<p>Conteúdo protegido</p>}
-          />
-        </Route>
-        <Route
-          path="/"
-          element={<Login />}
-        />
-      </Routes>
-    </MemoryRouter>,
+    <ProtectedRoute>
+      <p>Conteúdo protegido</p>
+    </ProtectedRoute>,
   );
 
-  expect(
-    screen.getByLabelText("Toggle Password Visibility Login"),
-  ).toBeInTheDocument();
+  expect(replaceMock).toHaveBeenCalledWith("/");
   expect(screen.queryByText("Conteúdo protegido")).not.toBeInTheDocument();
 });
 
-/* - Testando a renderização do 'Outlet' quando há sessão - */
+/* - Com sessão: renderiza os filhos - */
 
-test("should render children (Outlet) when session exists", () => {
+test("should render children when session exists", () => {
+  authState.session = simulatedSession;
+
   render(
-    <MemoryRouter initialEntries={["/dashboard"]}>
-      <Routes>
-        <Route element={<ProtectedRoute session={simulatedSession} />}>
-          <Route
-            path="/dashboard"
-            element={<p>Conteúdo protegido</p>}
-          />
-        </Route>
-        <Route
-          path="/"
-          element={<Login />}
-        />
-      </Routes>
-    </MemoryRouter>,
+    <ProtectedRoute>
+      <p>Conteúdo protegido</p>
+    </ProtectedRoute>,
   );
 
   expect(screen.getByText("Conteúdo protegido")).toBeInTheDocument();
-  expect(
-    screen.queryByLabelText("Toggle Password Visibility Login"),
-  ).not.toBeInTheDocument();
+  expect(replaceMock).not.toHaveBeenCalled();
+});
+
+/* - Carregando: mostra o estado de loading e não redireciona - */
+
+test("should show loading state while auth is resolving", () => {
+  authState.isAuthLoading = true;
+
+  render(
+    <ProtectedRoute>
+      <p>Conteúdo protegido</p>
+    </ProtectedRoute>,
+  );
+
+  expect(screen.getByText("Carregando...")).toBeInTheDocument();
+  expect(screen.queryByText("Conteúdo protegido")).not.toBeInTheDocument();
+  expect(replaceMock).not.toHaveBeenCalled();
 });

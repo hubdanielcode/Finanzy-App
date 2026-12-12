@@ -1,5 +1,4 @@
 import { render, screen } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
 import { Footer, appVersion } from "@/shared/components/Footer";
 import { MobileContext } from "@/features/transactions/context/MobileContext";
 
@@ -7,11 +6,9 @@ import { MobileContext } from "@/features/transactions/context/MobileContext";
 
 const renderFooter = (contextValue: any) => {
   return render(
-    <MemoryRouter>
-      <MobileContext.Provider value={contextValue}>
-        <Footer />
-      </MobileContext.Provider>
-    </MemoryRouter>,
+    <MobileContext.Provider value={contextValue}>
+      <Footer />
+    </MobileContext.Provider>,
   );
 };
 

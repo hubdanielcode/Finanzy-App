@@ -1,18 +1,26 @@
 import { render, screen } from "@testing-library/react";
-import { Authentication, Login } from "@/features/authentication";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
+import { Authentication } from "@/features/authentication";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { supabase } from "@/../supabase/supabase";
 
-/* - Função para renderizar o componente com Router - */
+/* - Mock do router do Next - */
 
-const renderComponent = () =>
-  render(
-    <MemoryRouter>
-      <Authentication />
-    </MemoryRouter>,
-  );
+const { pushMock } = vi.hoisted(() => ({ pushMock: vi.fn() }));
+
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: pushMock }),
+  usePathname: () => "/cadastro",
+}));
+
+/* - Função para renderizar o componente - */
+
+const renderComponent = () => render(<Authentication />);
+
+/* - Digitação sem delay entre teclas: evita flakiness em máquinas lentas - */
+
+const type = (element: HTMLElement, text: string) =>
+  userEvent.type(element, text, { delay: null });
 
 /* - Criando o mock para simular a chamada do supabase nos testes - */
 
@@ -28,7 +36,7 @@ vi.mock("@/../supabase/supabase", () => ({
               id: "123",
               email: "user@gmail.com",
             },
-            session: null,
+            session: {},
           },
           error: null,
         }),
@@ -87,10 +95,10 @@ test("should call supabase.from('users').insert with correct data on successful 
   const termsCheckbox = screen.getByRole("checkbox");
   const signUpButton = screen.getByText(/Cadastrar/i);
 
-  await userEvent.type(nameInput, "John Doe");
-  await userEvent.type(emailInput, "user@gmail.com");
-  await userEvent.type(passwordInput, "userpassword");
-  await userEvent.type(confirmPasswordInput, "userpassword");
+  await type(nameInput, "John Doe");
+  await type(emailInput, "user@gmail.com");
+  await type(passwordInput, "userpassword");
+  await type(confirmPasswordInput, "userpassword");
   await userEvent.click(termsCheckbox);
 
   await userEvent.click(signUpButton);
@@ -130,7 +138,7 @@ test("should render the 'Name' input and allow the user to type on it", async ()
 
   const nameInput = screen.getByPlaceholderText(/Nome Completo/i);
 
-  await userEvent.type(nameInput, "John Doe");
+  await type(nameInput, "John Doe");
   expect(nameInput).toHaveValue("John Doe");
 });
 
@@ -139,7 +147,7 @@ test("should render the 'Email' input and allow the user to type on it", async (
 
   const emailInput = screen.getByPlaceholderText("seu@email.com");
 
-  await userEvent.type(emailInput, "user@gmail.com");
+  await type(emailInput, "user@gmail.com");
   expect(emailInput).toHaveValue("user@gmail.com");
 });
 
@@ -151,7 +159,7 @@ test("should render the 'Password' input and allow the user to type on it", asyn
     "Toggle Password Visibility",
   );
 
-  await userEvent.type(passwordInput, "userpassword");
+  await type(passwordInput, "userpassword");
   expect(passwordInput).toHaveValue("userpassword");
 
   await userEvent.click(hidePasswordButton);
@@ -165,7 +173,7 @@ test("should render the 'Confirm Password' input and allow the user to type on i
     "Toggle Confirm Password Visibility",
   );
 
-  await userEvent.type(confirmPasswordInput, "userpassword");
+  await type(confirmPasswordInput, "userpassword");
   expect(confirmPasswordInput).toHaveValue("userpassword");
 
   await userEvent.click(hideConfirmPasswordButton);
@@ -217,22 +225,22 @@ test("should allow the user to sign up when all fields are filled", async () => 
     screen.getAllByPlaceholderText("••••••");
   const termsCheckbox = screen.getByRole("checkbox");
 
-  await userEvent.type(nameInput, "John Doe");
-  await userEvent.type(emailInput, "user@gmail.com");
-  await userEvent.type(passwordInput, "userpassword");
-  await userEvent.type(confirmPasswordInput, "userpassword");
+  await type(nameInput, "John Doe");
+  await type(emailInput, "user@gmail.com");
+  await type(passwordInput, "userpassword");
+  await type(confirmPasswordInput, "userpassword");
   await userEvent.click(termsCheckbox);
 
   const signUpButton = screen.getByText(/Cadastrar/i);
-  const alertMock = vi.spyOn(window, "alert").mockImplementation(() => {});
 
   await userEvent.click(signUpButton);
 
-  expect(alertMock).toHaveBeenCalledWith(
-    "Enviamos um email de confirmação. Verifique sua caixa de entrada.",
+  expect(supabase.auth.signUp).toHaveBeenCalledWith(
+    expect.objectContaining({
+      email: "user@gmail.com",
+      password: "userpassword",
+    }),
   );
-
-  alertMock.mockRestore();
 });
 
 /* - Testando se há campos vazios - */
@@ -263,10 +271,10 @@ test("should show error if passwords do not match", async () => {
   const termsCheckbox = screen.getByRole("checkbox");
   const signUpButton = screen.getByText(/Cadastrar/i);
 
-  await userEvent.type(nameInput, "John Doe");
-  await userEvent.type(emailInput, "user@gmail.com");
-  await userEvent.type(passwordInput, "123456");
-  await userEvent.type(confirmPasswordInput, "654321");
+  await type(nameInput, "John Doe");
+  await type(emailInput, "user@gmail.com");
+  await type(passwordInput, "123456");
+  await type(confirmPasswordInput, "654321");
   await userEvent.click(termsCheckbox);
 
   await userEvent.click(signUpButton);
@@ -288,10 +296,10 @@ test("should show error when password is too short", async () => {
   const termsCheckbox = screen.getByRole("checkbox");
   const signUpButton = screen.getByText(/Cadastrar/i);
 
-  await userEvent.type(nameInput, "John Doe");
-  await userEvent.type(emailInput, "user@gmail.com");
-  await userEvent.type(passwordInput, "123");
-  await userEvent.type(confirmPasswordInput, "123");
+  await type(nameInput, "John Doe");
+  await type(emailInput, "user@gmail.com");
+  await type(passwordInput, "123");
+  await type(confirmPasswordInput, "123");
   await userEvent.click(termsCheckbox);
 
   await userEvent.click(signUpButton);
@@ -313,10 +321,10 @@ test("should show error when name is invalid", async () => {
   const termsCheckbox = screen.getByRole("checkbox");
   const signUpButton = screen.getByText(/Cadastrar/i);
 
-  await userEvent.type(nameInput, "123");
-  await userEvent.type(emailInput, "user@gmail.com");
-  await userEvent.type(passwordInput, "123456");
-  await userEvent.type(confirmPasswordInput, "123456");
+  await type(nameInput, "123");
+  await type(emailInput, "user@gmail.com");
+  await type(passwordInput, "123456");
+  await type(confirmPasswordInput, "123456");
   await userEvent.click(termsCheckbox);
 
   await userEvent.click(signUpButton);
@@ -336,10 +344,10 @@ test("should show error when email format is invalid", async () => {
   const termsCheckbox = screen.getByRole("checkbox");
   const signUpButton = screen.getByText(/Cadastrar/i);
 
-  await userEvent.type(nameInput, "John Doe");
-  await userEvent.type(emailInput, "emailinvalido");
-  await userEvent.type(passwordInput, "123456");
-  await userEvent.type(confirmPasswordInput, "123456");
+  await type(nameInput, "John Doe");
+  await type(emailInput, "emailinvalido");
+  await type(passwordInput, "123456");
+  await type(confirmPasswordInput, "123456");
   await userEvent.click(termsCheckbox);
 
   await userEvent.click(signUpButton);
@@ -358,27 +366,10 @@ test("should render a link with text 'Faça Login!'", () => {
   expect(loginLink).toBeInTheDocument();
 });
 
-test("should redirect the user to login page upon click", async () => {
-  render(
-    <MemoryRouter initialEntries={["/sign-up"]}>
-      <Routes>
-        <Route
-          path="/sign-up"
-          element={<Authentication />}
-        />
-        <Route
-          path="/"
-          element={<Login />}
-        />
-      </Routes>
-    </MemoryRouter>,
-  );
+test("should redirect the user to login page upon click", () => {
+  renderComponent();
 
   const loginLink = screen.getByText("Faça Login!");
 
-  await userEvent.click(loginLink);
-
-  expect(
-    screen.getByLabelText("Toggle Password Visibility Login"),
-  ).toBeInTheDocument();
+  expect(loginLink.closest("a")).toHaveAttribute("href", "/");
 });

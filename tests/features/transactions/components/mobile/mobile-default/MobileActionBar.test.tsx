@@ -1,7 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
-import { MemoryRouter } from "react-router-dom";
 
 /* - Mocks compartilhados (evita erro de hoisting do Vitest) - */
 
@@ -15,16 +14,11 @@ const mocks = vi.hoisted(() => ({
   syncTransactionsFromBank: vi.fn(),
 }));
 
-/* - React Router mock - */
+/* - Next.js router mock - */
 
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual("react-router-dom");
-
-  return {
-    ...actual,
-    useNavigate: () => mocks.navigate,
-  };
-});
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: mocks.navigate }),
+}));
 
 /* - Supabase mock - */
 
@@ -61,7 +55,7 @@ vi.mock("@/features/transactions/components/PluggyConnect", () => ({
 
 /* - Service mock - */
 
-vi.mock("@/features/transactions/services/PluggyService", () => ({
+vi.mock("@/features/transactions/services/pluggyService", () => ({
   syncTransactionsFromBank: mocks.syncTransactionsFromBank,
 }));
 
@@ -73,13 +67,11 @@ import { MobileActionBar } from "@/features/transactions/components/mobile/mobil
 
 const renderComponent = () => {
   render(
-    <MemoryRouter>
-      <MobileActionBar
-        OpenForm={mocks.OpenForm}
-        OpenTransactionList={mocks.OpenTransactionList}
-        OpenChart={mocks.OpenChart}
-      />
-    </MemoryRouter>,
+    <MobileActionBar
+      OpenForm={mocks.OpenForm}
+      OpenTransactionList={mocks.OpenTransactionList}
+      OpenChart={mocks.OpenChart}
+    />,
   );
 };
 

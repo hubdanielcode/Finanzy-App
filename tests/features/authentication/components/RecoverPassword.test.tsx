@@ -1,48 +1,42 @@
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import { RecoverPassword } from "@/features/authentication";
-import { MemoryRouter, Routes, Route } from "react-router-dom";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { supabase } from "@/../supabase/supabase";
 
-/* - Função para renderizar o componente com Router - */
+/* - Mock do router do Next - */
 
-const renderComponent = () =>
-  render(
-    <MemoryRouter>
-      <RecoverPassword />
-    </MemoryRouter>,
-  );
+const { replaceMock } = vi.hoisted(() => ({ replaceMock: vi.fn() }));
 
-/* - Criando mock para simular a chamada do supabase nos testes - */
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ replace: replaceMock }),
+}));
+
+const renderComponent = () => render(<RecoverPassword />);
 
 vi.mock("@/../supabase/supabase", () => ({
   supabase: {
     auth: {
       resetPasswordForEmail: vi.fn(() => Promise.resolve({ error: null })),
+      updateUser: vi.fn(() => Promise.resolve({ data: {}, error: null })),
+      onAuthStateChange: vi.fn((cb: (event: string) => void) => {
+        (globalThis as any).__recoveryAuthCb = cb;
+        return { data: { subscription: { unsubscribe: vi.fn() } } };
+      }),
     },
   },
 }));
 
-/* - Mockando variáveis de ambiente - */
-
-vi.stubEnv("VITE_REDIRECT_URL", "http://localhost:5173");
-
-/* - Limpando o mock entre os testes para evitar erro - */
-
 afterEach(() => {
   vi.clearAllMocks();
+  delete (globalThis as any).__recoveryAuthCb;
 });
-
-/* - Testando a logo - */
 
 test("should render Finanzy's Logo", () => {
   renderComponent();
 
   expect(screen.getByAltText("Logo")).toBeInTheDocument();
 });
-
-/* - Testando o título - */
 
 test("should render a title with the text 'Recupere sua senha'", () => {
   renderComponent();
@@ -51,8 +45,6 @@ test("should render a title with the text 'Recupere sua senha'", () => {
     screen.getByRole("heading", { name: "Recupere sua senha" }),
   ).toBeInTheDocument();
 });
-
-/* - Testando o input de email - */
 
 test("should render the 'Email' input and allow the user to type on it", async () => {
   renderComponent();
@@ -63,8 +55,6 @@ test("should render the 'Email' input and allow the user to type on it", async (
   expect(emailInput).toHaveValue("useremail@gmail.com");
 });
 
-/* - Testando o botão de envio - */
-
 test("should render a button to allow the user to send the email", () => {
   renderComponent();
 
@@ -74,9 +64,7 @@ test("should render a button to allow the user to send the email", () => {
   expect(sendEmailButton).toBeInTheDocument();
 });
 
-/* - Verificando se a função do supabase foi chamada corretamente - */
-
-test("should call supabase resetPasswordForEmail with correct data", async () => {
+test("should call supabase resetPasswordForEmail with correct data and clear input", async () => {
   renderComponent();
 
   const emailInput = screen.getByPlaceholderText("seu@email.com");
@@ -87,11 +75,10 @@ test("should call supabase resetPasswordForEmail with correct data", async () =>
 
   expect(supabase.auth.resetPasswordForEmail).toHaveBeenCalledWith(
     "useremail@gmail.com",
-    { redirectTo: "http://localhost:5173/recuperar-senha" },
+    { redirectTo: `${window.location.origin}/recuperar-senha` },
   );
+  expect(emailInput).toHaveValue("");
 });
-
-/* - Testando erros de validação - */
 
 test("should show error if email field is empty", async () => {
   renderComponent();
@@ -136,7 +123,31 @@ test("should show error if supabase returns an error", async () => {
   ).toBeInTheDocument();
 });
 
-/* - Testando o link para a página de login - */
+test("should switch to new password form on PASSWORD_RECOVERY and call updateUser", async () => {
+  renderComponent();
+
+  act(() => {
+    (globalThis as any).__recoveryAuthCb("PASSWORD_RECOVERY");
+  });
+
+  expect(
+    screen.getByRole("heading", { name: "Defina sua nova senha" }),
+  ).toBeInTheDocument();
+
+  await userEvent.type(screen.getByPlaceholderText("Nova senha"), "nova123");
+  await userEvent.type(
+    screen.getByPlaceholderText("Confirme a nova senha"),
+    "nova123",
+  );
+  await userEvent.click(
+    screen.getByRole("button", { name: "Redefinir Senha" }),
+  );
+
+  expect(supabase.auth.updateUser).toHaveBeenCalledWith({
+    password: "nova123",
+  });
+  expect(replaceMock).toHaveBeenCalledWith("/");
+});
 
 test("should render a link with the text 'Voltar para a tela de Login'", () => {
   renderComponent();
@@ -144,27 +155,10 @@ test("should render a link with the text 'Voltar para a tela de Login'", () => {
   expect(screen.getByText("Voltar para a tela de Login")).toBeInTheDocument();
 });
 
-test("should redirect the user to login page upon click", async () => {
-  render(
-    <MemoryRouter initialEntries={["/recuperar-senha"]}>
-      <Routes>
-        <Route
-          path="/recuperar-senha"
-          element={<RecoverPassword />}
-        />
-        <Route
-          path="/"
-          element={
-            <div>
-              <h1>Entrar</h1>
-            </div>
-          }
-        />
-      </Routes>
-    </MemoryRouter>,
-  );
+test("should redirect the user to login page upon click", () => {
+  renderComponent();
 
-  await userEvent.click(screen.getByText("Voltar para a tela de Login"));
+  const loginLink = screen.getByText("Voltar para a tela de Login");
 
-  expect(screen.getByRole("heading", { name: "Entrar" })).toBeInTheDocument();
+  expect(loginLink.closest("a")).toHaveAttribute("href", "/");
 });
