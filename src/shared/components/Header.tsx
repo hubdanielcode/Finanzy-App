@@ -1,24 +1,20 @@
+"use client";
+
 import { TransactionCards } from "../../features/transactions";
-import {
-  Eye,
-  EyeClosed,
-  ChartColumnDecreasing,
-  Menu,
-  Landmark,
-  Sun,
-  LogOut,
-  Moon,
-} from "lucide-react";
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useNavigate } from "react-router-dom";
-import FinanzyLogo from "../../../public/FinanzyLogo.png";
+import { Eye, EyeClosed, ChartColumnDecreasing, Menu, Landmark, Sun, LogOut, Moon, ChevronDown } from "lucide-react";
+import { useContext, useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { useRouter } from "next/navigation";
 import { syncTransactionsFromBank } from "@/features/transactions/services/pluggyService";
 import { PluggyConnect } from "@/features/transactions/components/PluggyConnect";
+import { TransactionContext } from "@/features/transactions/context/TransactionContext";
 import { useAuthenticationContext } from "@/features/authentication/hooks/useAuthenticationContext";
 import { supabase } from "../../../supabase/supabase";
 import { useMobileContext } from "@/features/transactions/hooks/useMobileContext";
 import { useThemeContext } from "../hooks/useThemeContext";
+
+const menuItemClass =
+  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors cursor-pointer";
 
 const Header: React.FC = () => {
   /* - Puxando do context - */
@@ -26,6 +22,7 @@ const Header: React.FC = () => {
   const { name } = useAuthenticationContext();
   const { isMobile, isLandscape } = useMobileContext();
   const { theme, toggleTheme } = useThemeContext();
+  const transactionContext = useContext(TransactionContext);
 
   /* - Estados de esconder os valores - */
 
@@ -43,7 +40,7 @@ const Header: React.FC = () => {
 
   const isMobileLandscape = isMobile && isLandscape;
   const isDesktop = !isMobile;
-  const navigate = useNavigate();
+  const router = useRouter();
 
   /* - Funções - */
 
@@ -51,7 +48,7 @@ const Header: React.FC = () => {
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate("/");
+    router.replace("/");
   };
 
   // 2. Define qual nome vai retornar para aparecer na saudação
@@ -67,143 +64,149 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="relative w-full bg-linear-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-[#0f0f13] dark:via-[#1a1a2e] dark:to-[#16213e] py-6 sm:py-2 md:py-6">
-      <div className="w-full sm:w-160 md:max-w-7xl md:mx-auto text-white px-4 md:px-6 lg:px-8">
-        {/* - Topo: Logo + Ocultar - */}
+    <header className="relative w-full bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 border-b border-white/10 shadow-lg shadow-indigo-950/15 transition-colors duration-30">
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-indigo-600/25 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
+      </div>
 
-        <div className="flex items-center justify-between w-full flex-1">
+      <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+        {/* - Topo: Logo + Ações - */}
+
+        <div className="flex items-center justify-between gap-4">
           {/* - Logo + título - */}
 
-          <div className="backdrop-blur-sm rounded-xl flex items-center p-5">
-            <img
-              className="shrink-0 rounded-lg object-cover h-10 w-10 sm:h-8 sm:w-8 md:h-14 md:w-14"
-              src={FinanzyLogo}
-              alt="Logo"
-            />
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="shrink-0 rounded-2xl p-0.5 bg-white/15 ring-1 ring-white/20 backdrop-blur-sm">
+              <img
+                className="h-10 w-10 md:h-12 md:w-12 rounded-xl object-cover"
+                src="/FinanzyLogo.png"
+                alt="Logo"
+              />
+            </div>
 
-            <div className="pl-4 overflow-hidden">
-              <h1 className="font-bold truncate text-lg sm:text-base md:text-3xl text-white">
-                Controle Financeiro
-              </h1>
+            <div className="min-w-0">
+              <h1 className="font-bold truncate text-lg md:text-2xl text-white tracking-tight">Controle Financeiro</h1>
 
-              <p className="text-[11.5px] sm:text-sm md:text-base opacity-80 truncate text-white dark:text-[#8888aa] dark:opacity-100">
-                Gerencie suas finanças pessoais
-              </p>
+              <p className="text-[11.5px] md:text-sm truncate text-white/75">Gerencie suas finanças pessoais</p>
             </div>
           </div>
 
-          {/* - Botão Ocultar - */}
+          {/* - Ações - */}
 
-          <div className="flex items-center">
+          <div className="flex items-center gap-2 sm:gap-3">
             <motion.button
-              className="flex items-center gap-2 px-4 py-2 bg-white/20 dark:bg-[#6c63ff]/20 border border-gray-50/50 dark:border-[#6c63ff]/40 backdrop-blur-sm rounded-lg font-semibold whitespace-nowrap cursor-pointer text-white dark:text-[#a09cff]"
-              whileHover={{ scale: 1.05 }}
+              className="flex items-center gap-2 px-3 sm:px-4 h-10 bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-sm rounded-xl text-sm font-semibold whitespace-nowrap cursor-pointer text-white transition-colors"
               whileTap={{ scale: 0.95 }}
               aria-label={isPrivate ? "Mostrar" : "Ocultar"}
               onClick={() => setIsPrivate(!isPrivate)}
             >
               {isPrivate ? (
-                <EyeClosed
-                  className={isMobileLandscape ? "h-4 w-4" : "h-6 w-6"}
-                />
+                <EyeClosed className={isMobileLandscape ? "h-4 w-4" : "h-5 w-5"} />
               ) : (
-                <Eye className={isMobileLandscape ? "h-4 w-4" : "h-6 w-6"} />
+                <Eye className={isMobileLandscape ? "h-4 w-4" : "h-5 w-5"} />
               )}
-              {(isDesktop || isMobileLandscape) && (
-                <span>{isPrivate ? "Mostrar" : "Ocultar"}</span>
-              )}
+              {(isDesktop || isMobileLandscape) && <span>{isPrivate ? "Mostrar" : "Ocultar"}</span>}
             </motion.button>
+
+            {/* - Nome + Menu (desktop) - */}
+
+            <div className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setIsMenuOpen((prev) => !prev)}
+                className="flex items-center gap-2.5 rounded-xl pl-1 pr-2 h-10 bg-white/15 hover:bg-white/25 border border-white/20 backdrop-blur-sm transition-colors cursor-pointer"
+              >
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/25 text-sm font-bold text-white">
+                  {formattedName(name).charAt(0).toUpperCase()}
+                </span>
+
+                <span className="hidden md:block max-w-40 truncate text-sm font-semibold text-white">Olá, {formattedName(name)}</span>
+
+                <ChevronDown className={`h-4 w-4 text-white/80 transition-transform duration-200 ${isMenuOpen ? "rotate-180" : ""}`} />
+
+                <Menu className="sr-only" />
+              </button>
+
+              {/* - Menu - */}
+
+              <AnimatePresence>
+                {isMenuOpen && (
+                  <>
+                    <div
+                      className="fixed inset-0 z-40"
+                      onClick={() => setIsMenuOpen(false)}
+                    />
+
+                    <motion.div
+                      className="absolute right-0 top-full z-50 mt-2 w-60 origin-top-right rounded-2xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-2 shadow-2xl shadow-black/50"
+                      initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -8, scale: 0.96 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <div className="px-3 pb-2 pt-1 md:hidden">
+                        <p className="text-sm font-semibold text-slate-100">Olá, {formattedName(name)}</p>
+                      </div>
+
+                      <button
+                        className={menuItemClass}
+                        onClick={() => {
+                          setIsWidgetOpen(true);
+                          setIsMenuOpen(false);
+                        }}
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-violet-300">
+                          <Landmark className="h-4 w-4" />
+                        </span>
+                        Conectar Banco
+                      </button>
+
+                      <button
+                        className={menuItemClass}
+                        onClick={() => {
+                          router.push("/graficos");
+                          setIsMenuOpen(false);
+                        }}
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-indigo-300">
+                          <ChartColumnDecreasing className="h-4 w-4" />
+                        </span>
+                        Gráficos
+                      </button>
+
+                      <button
+                        className={menuItemClass}
+                        onClick={toggleTheme}
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-amber-300">
+                          {theme === "Dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+                        </span>
+                        {theme === "Dark" ? "Tema Claro" : "Tema Escuro"}
+                      </button>
+
+                      <div className="my-1.5 h-px bg-white/10" />
+
+                      <button
+                        className={`${menuItemClass} text-rose-300 hover:bg-rose-500/10`}
+                        onClick={handleLogout}
+                      >
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/15 text-rose-300">
+                          <LogOut className="h-4 w-4" />
+                        </span>
+                        Sair
+                      </button>
+                    </motion.div>
+                  </>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
 
         {/* - Cards - */}
 
         <TransactionCards isPrivate={isPrivate} />
-      </div>
-
-      {/* - Dropdown - */}
-
-      <div className="hidden sm:absolute md:absolute top-0 right-5 sm:flex sm:flex-col md:flex md:flex-col gap-2 p-4 sm:p-2 z-50">
-        {/* - Nome + Ícone do menu - */}
-
-        <div className="flex items-center justify-end gap-3">
-          <span className="text-base sm:text-sm font-semibold text-white dark:text-[#e2e2ef]">
-            Olá, {formattedName(name)} !
-          </span>
-
-          <motion.div
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            <Menu
-              className="cursor-pointer text-white dark:text-[#a09cff] h-8 w-8 sm:h-5 sm:w-5"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-            />
-          </motion.div>
-        </div>
-
-        {/* - Menu - */}
-
-        <AnimatePresence>
-          {isMenuOpen && (
-            <motion.div
-              className="flex flex-col bg-black/50 dark:bg-[#1a1a2e]/95 text-white border border-gray-50/50 dark:border-[#ffffff]/10 rounded-lg px-4 sm:px-2"
-              initial={{ y: -120, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -120, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-            >
-              <motion.button
-                className="flex items-center gap-2 font-semibold sm:text-sm text-white dark:text-[#e2e2ef] py-3 border-b border-gray-50/50 dark:border-[#ffffff]/10 cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => setIsWidgetOpen(true)}
-              >
-                <Landmark className="h-5 w-5 sm:h-4 sm:w-4 text-purple-400 dark:text-[#a09cff]" />
-                Conectar Banco
-              </motion.button>
-
-              <motion.button
-                className="flex items-center gap-2 font-semibold sm:text-sm text-white dark:text-[#e2e2ef] py-3 border-b border-gray-50/50 dark:border-[#ffffff]/10 cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={() => navigate("/graficos")}
-              >
-                <ChartColumnDecreasing className="h-5 w-5 sm:h-4 sm:w-4 text-blue-400 dark:text-[#4f9eff]" />
-                Gráficos
-              </motion.button>
-
-              <motion.button
-                className="flex items-center gap-2 font-semibold text-white dark:text-[#e2e2ef] sm:text-sm py-3 border-b border-gray-50/50 dark:border-[#ffffff]/10 cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={toggleTheme}
-              >
-                {theme === "Dark" ? (
-                  <span className="flex gap-2 w-full">
-                    <Sun className="h-5 w-5 sm:h-4 sm:w-4 text-yellow-400" />
-                    Tema Claro
-                  </span>
-                ) : (
-                  <span className="flex gap-2 w-full">
-                    <Moon className="h-5 w-5 sm:h-4 sm:w-4 text-gray-400 dark:text-[#a09cff]" />
-                    Tema Escuro
-                  </span>
-                )}
-              </motion.button>
-
-              <motion.button
-                className="flex items-center gap-2 font-semibold sm:text-sm text-white dark:text-[#e2e2ef] py-3 cursor-pointer"
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                onClick={handleLogout}
-              >
-                <LogOut className="h-5 w-5 sm:h-4 sm:w-4 text-red-400 dark:text-[#e24b4a]" />
-                Sair
-              </motion.button>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* - Pluggy Connect Widget - */}
@@ -214,7 +217,12 @@ const Header: React.FC = () => {
             <PluggyConnect
               onSuccess={async (accountId) => {
                 setIsWidgetOpen(false);
-                await syncTransactionsFromBank(accountId);
+                try {
+                  await syncTransactionsFromBank(accountId);
+                  transactionContext?.fetchTransactions();
+                } catch (error) {
+                  console.error("Erro ao sincronizar transações:", error);
+                }
               }}
               onError={() => setIsWidgetOpen(false)}
               onClose={() => setIsWidgetOpen(false)}

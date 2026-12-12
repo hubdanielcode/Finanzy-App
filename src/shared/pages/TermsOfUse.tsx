@@ -1,3 +1,5 @@
+"use client";
+
 import {
   FileText,
   UserCheck,
@@ -9,7 +11,8 @@ import {
   ChevronRight,
 } from "lucide-react";
 import { appVersion } from "../components/Footer";
-import { useNavigate, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 const sections = [
   {
@@ -82,40 +85,50 @@ const sections = [
 const TermsOfUse = () => {
   /* - Definições - */
 
-  const navigate = useNavigate();
-  const { state } = useLocation();
+  const router = useRouter();
+
+  const handleBack = () => {
+    const from =
+      typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("from")
+        : null;
+    router.push(from || "/cadastro");
+  };
 
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-[#0f0f13] font-sans">
+    <div className="relative min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100 font-sans overflow-hidden">
+      <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-indigo-600/20 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-violet-600/15 blur-3xl" />
+
       {/* - Header - */}
 
-      <div className="w-full px-6 py-10 sm:py-14 bg-linear-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-[#0f0f13] dark:via-[#1a1a2e] dark:to-[#16213e]">
+      <div className="relative w-full px-6 py-10 sm:py-14 border-b border-white/10 bg-slate-950/40 backdrop-blur-xl">
         <div className="max-w-3xl mx-auto">
           <button
-            className="inline-flex items-center gap-2 text-white hover:text-blue-400 dark:hover:text-[#4f9eff] hover:underline text-sm font-semibold mb-6 transition-colors cursor-pointer"
-            onClick={() => navigate(state?.from || "/cadastro")}
+            className="inline-flex items-center gap-2 text-slate-300 hover:text-indigo-300 hover:underline text-sm font-semibold mb-6 transition-colors cursor-pointer"
+            onClick={handleBack}
           >
             <ArrowLeft size={16} />
             Voltar
           </button>
 
           <div className="flex items-center gap-4 mb-4">
-            <div className="bg-white/20 dark:bg-[#6c63ff]/20 border border-gray-50/50 dark:border-[#6c63ff]/30 backdrop-blur-sm rounded-2xl p-3">
-              <FileText className="text-white dark:text-[#a09cff] h-8 w-8" />
+            <div className="bg-white/10 border border-white/15 backdrop-blur-sm rounded-2xl p-3">
+              <FileText className="text-indigo-300 h-8 w-8" />
             </div>
 
             <div>
-              <p className="text-white dark:text-[#aaaacc] text-sm font-semibold tracking-widest">
+              <p className="text-slate-400 text-sm font-semibold tracking-widest">
                 Finanzy
               </p>
 
-              <h1 className="text-white dark:text-[#e2e2ef] font-bold text-3xl sm:text-4xl leading-tight">
+              <h1 className="text-white font-bold text-3xl sm:text-4xl leading-tight">
                 Termos de Uso
               </h1>
             </div>
           </div>
 
-          <p className="text-white dark:text-[#aaaacc] text-sm mt-3">
+          <p className="text-slate-400 text-sm mt-3">
             Última atualização: <strong> 03 de Maio de 2026</strong>{" "}
             &nbsp;·&nbsp; {appVersion}
           </p>
@@ -124,14 +137,11 @@ const TermsOfUse = () => {
 
       {/* - Introdução - */}
 
-      <div className="max-w-3xl mx-auto px-6 py-8">
-        <div className="bg-white dark:bg-[#1a1a2e] border border-gray-500/20 dark:border-white/10 rounded-xl px-6 py-5 mb-6 shadow-sm">
-          <p className="text-gray-700 dark:text-[#aaaacc] leading-relaxed text-base">
-            Bem-vindo ao{" "}
-            <strong className="text-blue-600 dark:text-[#4f9eff]">
-              Finanzy
-            </strong>
-            . Estes Termos de Uso estabelecem as regras e condições para a
+      <div className="relative max-w-3xl mx-auto px-6 py-8">
+        <div className="bg-white/8 backdrop-blur-2xl border border-white/15 rounded-xl px-6 py-5 mb-6 shadow-2xl shadow-black/20">
+          <p className="text-slate-300 leading-relaxed text-base">
+            Bem-vindo ao <strong className="text-indigo-300">Finanzy</strong>.
+            Estes Termos de Uso estabelecem as regras e condições para a
             utilização do nosso aplicativo de controle financeiro pessoal. Leia
             com atenção antes de utilizar o serviço.
           </p>
@@ -143,14 +153,14 @@ const TermsOfUse = () => {
           {sections.map((section, index) => (
             <div
               key={index}
-              className="bg-white dark:bg-[#1a1a2e] border border-gray-500/20 dark:border-white/10 rounded-xl shadow-sm overflow-hidden"
+              className="bg-white/8 backdrop-blur-2xl border border-white/15 rounded-xl shadow-2xl shadow-black/20 overflow-hidden"
             >
-              <div className="flex items-center gap-3 px-6 py-4 border-b border-gray-100 dark:border-white/10 bg-linear-to-r from-blue-200 via-indigo-200 to-purple-200 dark:from-[#6c63ff]/20 dark:via-[#4f46e5]/20 dark:to-[#a09cff]/20">
-                <div className="text-blue-600 dark:text-[#a09cff] rounded-lg p-2">
+              <div className="flex items-center gap-3 px-6 py-4 border-b border-white/10 bg-white/5">
+                <div className="text-indigo-300 rounded-lg p-2">
                   {section.icon}
                 </div>
 
-                <h2 className="font-bold text-black dark:text-[#e2e2ef] text-lg">
+                <h2 className="font-bold text-white text-lg">
                   {section.title}
                 </h2>
               </div>
@@ -159,11 +169,11 @@ const TermsOfUse = () => {
                 {section.content.map((item, itemIndex) => (
                   <li
                     key={itemIndex}
-                    className="flex items-start gap-3 text-black dark:text-[#aaaacc] text-sm font-semibold leading-relaxed"
+                    className="flex items-start gap-3 text-slate-300 text-sm font-semibold leading-relaxed"
                   >
                     <ChevronRight
                       size={20}
-                      className="text-indigo-500 dark:text-[#6c63ff] mt-0.5 shrink-0"
+                      className="text-indigo-400 mt-0.5 shrink-0"
                     />
                     {item}
                   </li>
@@ -175,9 +185,9 @@ const TermsOfUse = () => {
 
         {/* - Concordo - */}
 
-        <div className="rounded-xl px-6 py-5 mt-5 flex items-start gap-4 bg-linear-to-r from-blue-600 via-indigo-600 to-purple-600 dark:from-[#6c63ff] dark:via-[#4f46e5] dark:to-[#a09cff]">
+        <div className="rounded-xl px-6 py-5 mt-5 flex items-start gap-4 bg-linear-to-r from-indigo-500 to-violet-600 shadow-lg shadow-indigo-950/40">
           <div className="flex items-start gap-4">
-            <div className="bg-white/20 dark:bg-white/10 border border-gray-50/50 dark:border-white/10 rounded-lg p-2 shrink-0">
+            <div className="bg-white/20 border border-white/20 rounded-lg p-2 shrink-0">
               <Scale className="text-white h-5 w-5" />
             </div>
 
@@ -186,18 +196,18 @@ const TermsOfUse = () => {
                 Concordância
               </h2>
 
-              <p className="text-white dark:text-[#e2e2ef] text-sm leading-relaxed">
+              <p className="text-white text-sm leading-relaxed">
                 Ao utilizar o Finanzy, você confirma que leu e concorda com
                 estes Termos de Uso e com nossa{" "}
-                <a
-                  className="underline text-white font-semibold hover:text-blue-400 dark:hover:text-[#4f9eff] transition-colors"
+                <Link
+                  className="underline text-white font-semibold hover:text-indigo-200 transition-colors"
                   href="/politica-de-privacidade"
                 >
                   Política de Privacidade
-                </a>
+                </Link>
                 . Para dúvidas, entre em contato:{" "}
                 <a
-                  className="underline text-white font-semibold hover:text-blue-400 dark:hover:text-[#4f9eff] transition-colors"
+                  className="underline text-white font-semibold hover:text-indigo-200 transition-colors"
                   href="mailto:contato@finanzy.app"
                 >
                   contato@finanzy.app
@@ -207,10 +217,10 @@ const TermsOfUse = () => {
           </div>
         </div>
 
-        <p className="text-center text-gray-800 dark:text-[#555577] text-xs mt-8 pb-8">
-          © 2026 <strong className="dark:text-[#aaaacc]">Finanzy</strong> Todos
-          os direitos reservados. · App desenvolvido por{" "}
-          <strong className="dark:text-[#aaaacc]">Daniel Lorenzo</strong>
+        <p className="text-center text-slate-500 text-xs mt-8 pb-8">
+          © 2026 <strong className="text-slate-400">Finanzy</strong> Todos os
+          direitos reservados. · App desenvolvido por{" "}
+          <strong className="text-slate-400">Daniel Lorenzo</strong>
         </p>
       </div>
     </div>

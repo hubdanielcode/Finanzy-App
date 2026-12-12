@@ -1,15 +1,16 @@
 const transactionFormVariants = {
   wrapper: {
-    desktop: "block",
+    desktop: "block w-full xl:w-[360px] shrink-0",
     landscape: "block max-w-90",
-    mobile: "fixed inset-0 z-1 bg-white dark:bg-[#0f0f13]",
+    mobile:
+      "fixed inset-0 z-30 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900",
   },
   form: {
     desktop:
-      "mx-auto bg-white dark:bg-[#1a1a2e] border border-gray-500/50 dark:border-white/10 rounded-xl text-black dark:text-[#e2e2ef] max-w-7xl mt-8 mb-7 py-2 w-full sm:max-w-2xl lg:max-w-4xl px-8 sticky top-6",
+      "bg-white/8 backdrop-blur-2xl border border-white/15 shadow-2xl shadow-black/30 rounded-2xl text-white mt-8 mb-7 py-5 w-full px-6 sticky top-6 transition-colors",
     landscape:
-      "mx-auto bg-white dark:bg-[#1a1a2e] border border-gray-500/50 dark:border-white/10 rounded-xl text-black dark:text-[#e2e2ef] max-w-7xl mt-8 mb-7 py-2 w-full sm:max-w-2xl lg:max-w-4xl px-8 sticky top-6",
-    mobile: "flex flex-col gap-4 h-full overflow-y-auto px-4 py-6 w-screen",
+      "bg-white/8 backdrop-blur-2xl border border-white/15 shadow-2xl shadow-black/30 rounded-2xl text-white mt-8 mb-7 py-5 w-full px-6 sticky top-6 transition-colors",
+    mobile: "flex flex-col gap-4 h-full overflow-y-auto px-4 py-6 w-full",
   },
   fieldWrapper: {
     desktop: "mb-4",
@@ -17,9 +18,12 @@ const transactionFormVariants = {
     mobile: "",
   },
   label: {
-    desktop: "text-gray-700 dark:text-[#aaaacc] font-semibold mb-2 block",
-    landscape: "text-gray-700 dark:text-[#aaaacc] font-semibold mb-2 block",
-    mobile: "text-gray-700 dark:text-[#aaaacc] font-semibold mb-1 block",
+    desktop:
+      "text-slate-300 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
+    landscape:
+      "text-slate-300 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
+    mobile:
+      "text-slate-300 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
   },
 } as const;
 

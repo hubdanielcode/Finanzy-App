@@ -1,8 +1,10 @@
-import { X } from "lucide-react";
+import { X, ChevronDown, RotateCcw, Check } from "lucide-react";
 import { useState } from "react";
 import type { Transaction } from "../model/transactionTypes";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { regex, masks } from "@/shared";
+import { useToast } from "@/shared/context/ToastContext";
+import { modalBackdrop, modalPanel } from "@/shared/utils/motion";
 
 interface ModalProps {
   transaction: Transaction;
@@ -12,6 +14,9 @@ interface ModalProps {
   IncomeOptions: string[];
 }
 
+const fieldClass =
+  "w-full bg-white/95 px-4 h-12 border border-white/20 rounded-xl text-sm font-medium outline-none text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50";
+
 const Modal: React.FC<ModalProps> = ({
   transaction,
   onClose,
@@ -19,6 +24,10 @@ const Modal: React.FC<ModalProps> = ({
   ExpenseOptions,
   IncomeOptions,
 }) => {
+  /* - Puxando do context - */
+
+  const toast = useToast();
+
   /* - Estados da transação a ser editada - */
 
   const [title, setTitle] = useState(transaction.title);
@@ -35,165 +44,205 @@ const Modal: React.FC<ModalProps> = ({
 
   const today = new Date().toISOString().split("T")[0];
 
+  const handleReset = () => {
+    setTitle(transaction.title);
+    setAmount(transaction.amount);
+    setAmountInput(transaction.amount.toFixed(2).replace(".", ","));
+    setCategory(transaction.category);
+    setType(transaction.type);
+    setDate(transaction.date);
+    toast.info("Campos restaurados.");
+  };
+
   return (
-    <div className="fixed inset-0 flex justify-center items-center bg-black/80 dark:bg-black/90 z-3">
-      <div
-        className="flex flex-col bg-white dark:bg-[#1a1a2e] w-105 max-h-[95%] sm:h-fit sm:max-w-2xl rounded-xl border border-gray-500/50 dark:border-white/10 pt-2 relative mx-4 overflow-y-auto"
+    <motion.div
+      variants={modalBackdrop}
+      initial="hidden"
+      animate="visible"
+      exit="exit"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/70 backdrop-blur-sm p-4"
+      onClick={onClose}
+    >
+      <motion.div
+        variants={modalPanel}
+        initial="hidden"
+        animate="visible"
+        exit="exit"
+        onClick={(e) => e.stopPropagation()}
+        className="flex flex-col bg-slate-900/90 backdrop-blur-2xl w-full max-w-lg max-h-[92vh] rounded-2xl border border-white/15 shadow-2xl shadow-black/60 overflow-hidden"
         role="dialog"
       >
-        {/* - Título geral - */}
+        {/* - Cabeçalho - */}
 
-        <h1 className="flex w-full font-bold text-black dark:text-[#e2e2ef] text-xl sm:text-3xl justify-center mb-4 pt-2">
-          Atualize a sua transação
-        </h1>
+        <div className="flex items-start justify-between gap-4 px-6 pt-5 pb-4 border-b border-white/10">
+          <div>
+            <h1 className="font-bold text-white text-lg tracking-tight">
+              Atualize a sua transação
+            </h1>
+            <p className="mt-1 text-xs text-slate-400">
+              Edite os detalhes e salve as alterações.
+            </p>
+          </div>
 
-        <motion.button
-          className="absolute top-5 right-5 bg-gray-800 dark:bg-[#0f0f13] hover:bg-black dark:hover:bg-[#6c63ff]/30 text-white dark:text-[#a09cff] rounded-xl p-1 cursor-pointer border border-transparent dark:border-[#6c63ff]/30 transition-colors"
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.95 }}
-          aria-label="close-modal"
-          onClick={onClose}
-        >
-          <X size={25} />
-        </motion.button>
-
-        {/* - Título da transação - */}
-
-        <div className="flex flex-col mb-2 px-10">
-          <label className="flex flex-col text-gray-700 dark:text-[#aaaacc] font-semibold mb-2">
-            Título
-          </label>
-
-          <input
-            className="bg-gray-100 dark:bg-[#0f0f13] px-4 py-2 border border-gray-500/50 dark:border-white/10 rounded-lg w-full text-md outline-none font-normal placeholder:font-normal text-gray-700 dark:text-[#e2e2ef] dark:placeholder-[#555577]"
-            type="text"
-            value={title}
-            onChange={(e) => setTitle(masks.title(e.target.value))}
-            maxLength={30}
-          />
+          <motion.button
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/10 hover:bg-white/20 text-slate-200 cursor-pointer transition-colors"
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.95 }}
+            aria-label="close-modal"
+            onClick={onClose}
+          >
+            <X size={18} />
+          </motion.button>
         </div>
 
-        {/* - Valor da transação - */}
+        {/* - Corpo - */}
 
-        <div className="flex flex-col mb-2 px-10">
-          <label className="flex flex-col text-gray-700 dark:text-[#aaaacc] font-semibold mb-2">
-            Valor
-          </label>
+        <div className="flex flex-col gap-4 px-6 py-5 overflow-y-auto">
+          {/* - Título - */}
 
-          <div className="bg-gray-100 dark:bg-[#0f0f13] flex px-4 py-2 border border-gray-500/50 dark:border-white/10 rounded-lg w-full text-sm outline-none pr-2 font-bold text-gray-700 dark:text-[#aaaacc]">
-            R$:
+          <div>
+            <label className="block mb-2 text-[11px] uppercase tracking-wider font-semibold text-slate-300">
+              Título
+            </label>
+
             <input
-              className="outline-none pl-2 font-normal placeholder:font-normal text-gray-700 dark:text-[#e2e2ef] dark:placeholder-[#555577] dark:bg-transparent w-full"
+              className={fieldClass}
               type="text"
-              pattern="[0-9]*[.,]?[0-9]{0,2}"
-              inputMode="decimal"
-              value={amountInput}
-              onChange={(e) => {
-                const value = e.target.value;
+              value={title}
+              onChange={(e) => setTitle(masks.title(e.target.value))}
+              maxLength={30}
+            />
+          </div>
 
-                if (!regex.amount.test(value)) return;
-                if (value.includes("-")) return;
+          {/* - Valor - */}
 
-                setAmountInput(value);
+          <div>
+            <label className="block mb-2 text-[11px] uppercase tracking-wider font-semibold text-slate-300">
+              Valor
+            </label>
 
-                const raw = value.replace(",", ".");
-                const parsed = parseFloat(raw);
-                setAmount(isNaN(parsed) ? 0 : parsed);
-              }}
-              placeholder="0,00"
-              required
+            <div className="flex items-center h-12 bg-white/95 px-4 border border-white/20 rounded-xl transition-all duration-200 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-400/50">
+              <span className="text-sm font-semibold text-slate-500">R$</span>
+              <input
+                className="h-full pl-2 outline-none w-full bg-transparent text-sm font-medium text-slate-800 placeholder:text-slate-400"
+                type="text"
+                pattern="[0-9]*[.,]?[0-9]{0,2}"
+                inputMode="decimal"
+                value={amountInput}
+                onChange={(e) => {
+                  const value = e.target.value;
+
+                  if (!regex.amount.test(value)) return;
+                  if (value.includes("-")) return;
+
+                  setAmountInput(value);
+
+                  const raw = value.replace(",", ".");
+                  const parsed = parseFloat(raw);
+                  setAmount(isNaN(parsed) ? 0 : parsed);
+                }}
+                placeholder="0,00"
+                required
+              />
+            </div>
+          </div>
+
+          {/* - Categoria - */}
+
+          <div className="relative">
+            <label className="block mb-2 text-[11px] uppercase tracking-wider font-semibold text-slate-300">
+              Categoria
+            </label>
+
+            <div className="relative">
+              <input
+                className={`${fieldClass} cursor-pointer pr-10`}
+                type="text"
+                value={category}
+                placeholder="Selecione uma Categoria..."
+                readOnly
+                onClick={() => setIsOpen(!isOpen)}
+              />
+
+              <ChevronDown
+                className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-transform duration-200 ${
+                  isOpen ? "rotate-180" : ""
+                }`}
+              />
+            </div>
+
+            {isOpen && (
+              <ul className="absolute left-0 right-0 z-50 mt-2 max-h-44 overflow-y-auto rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 no-scrollbar">
+                {(type === "Entrada" ? IncomeOptions : ExpenseOptions).map(
+                  (option) => (
+                    <li
+                      key={option}
+                      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium cursor-pointer transition-colors ${
+                        category === option
+                          ? "bg-indigo-500/20 text-indigo-300"
+                          : "text-slate-300 hover:bg-white/10"
+                      }`}
+                      onClick={() => {
+                        setCategory(option);
+                        setIsOpen(false);
+                      }}
+                    >
+                      {option}
+                    </li>
+                  ),
+                )}
+              </ul>
+            )}
+          </div>
+
+          {/* - Data - */}
+
+          <div>
+            <label className="block mb-2 text-[11px] uppercase tracking-wider font-semibold text-slate-300">
+              Data
+            </label>
+
+            <input
+              className={fieldClass}
+              type="date"
+              value={date}
+              max={today}
+              onChange={(e) => setDate(e.target.value)}
             />
           </div>
         </div>
 
-        {/* - Categoria da transação - */}
+        {/* - Rodapé - */}
 
-        <div className="flex flex-col mb-2 px-10 relative">
-          <label className="text-gray-700 dark:text-[#aaaacc] font-semibold mb-2">
-            Categoria
-          </label>
-
-          <input
-            className="bg-gray-100 dark:bg-[#0f0f13] px-4 py-2 border border-gray-500/50 dark:border-white/10 rounded-lg w-full text-md outline-none text-gray-700 dark:text-[#e2e2ef] dark:placeholder-[#555577] cursor-pointer"
-            type="text"
-            value={category}
-            placeholder="Selecione uma Categoria..."
-            readOnly
-            onClick={() => setIsOpen(!isOpen)}
-          />
-
-          {isOpen && (
-            <ul className="absolute top-full left-10 right-10 mt-1 max-h-40 overflow-y-auto bg-white dark:bg-[#1e1e2e] border border-gray-300 dark:border-white/10 rounded-lg shadow-lg z-50">
-              {(type === "Entrada" ? IncomeOptions : ExpenseOptions).map(
-                (option) => (
-                  <li
-                    key={option}
-                    className="px-4 py-2 text-gray-700 dark:text-[#aaaacc] hover:bg-gray-100 dark:hover:bg-[#6c63ff]/20 dark:hover:text-[#a09cff] cursor-pointer transition-colors"
-                    onClick={() => {
-                      setCategory(option);
-                      setIsOpen(false);
-                    }}
-                  >
-                    {option}
-                  </li>
-                ),
-              )}
-            </ul>
-          )}
-        </div>
-
-        {/* - Data da transação - */}
-
-        <div className="flex flex-col mb-2 px-10">
-          <label className="flex flex-col text-gray-700 dark:text-[#aaaacc] font-semibold mb-2">
-            Data
-          </label>
-
-          <input
-            className="bg-gray-100 dark:bg-[#0f0f13] px-4 py-2 border border-gray-500/50 dark:border-white/10 rounded-lg w-full text-md outline-none font-normal text-gray-700 dark:text-[#e2e2ef] dark:placeholder-[#555577]"
-            type="date"
-            value={date}
-            max={today}
-            onChange={(e) => setDate(e.target.value)}
-          />
-        </div>
-
-        {/* - Botões - */}
-
-        <div className="flex justify-around items-center mb-4 px-10">
+        <div className="flex items-center justify-end gap-3 px-6 py-4 border-t border-white/10 bg-white/[0.02]">
           <motion.button
-            className="flex bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] font-semibold shadow-lg hover:from-blue-500 hover:to-indigo-500 dark:hover:from-[#7c74ff] dark:hover:to-[#6560f0] text-white border border-gray-500/50 dark:border-[#6c63ff]/30 py-2 px-4 rounded-lg cursor-pointer transition-all"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
+            className="flex items-center gap-2 bg-transparent hover:bg-white/10 font-semibold text-slate-200 border border-white/15 h-11 px-4 rounded-xl cursor-pointer transition-colors"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={handleReset}
+          >
+            <RotateCcw className="h-4 w-4" />
+            Resetar
+          </motion.button>
+
+          <motion.button
+            className="flex items-center gap-2 bg-linear-to-r from-indigo-500 to-violet-600 font-semibold text-white shadow-lg shadow-indigo-950/40 hover:from-indigo-400 hover:to-violet-500 h-11 px-5 rounded-xl cursor-pointer transition-all"
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.97 }}
             onClick={() => {
               if (!title.trim()) {
-                alert("O título não pode ser vazio");
+                toast.error("O título não pode ser vazio.");
                 return;
               }
               onSubmit({ ...transaction, title, amount, category, type, date });
             }}
           >
+            <Check className="h-4 w-4" />
             Salvar
           </motion.button>
-
-          <motion.button
-            className="flex bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] font-semibold shadow-lg hover:from-blue-500 hover:to-indigo-500 dark:hover:from-[#7c74ff] dark:hover:to-[#6560f0] text-white border border-gray-500/50 dark:border-[#6c63ff]/30 py-2 px-4 rounded-lg cursor-pointer transition-all"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => {
-              setTitle(transaction.title);
-              setAmount(transaction.amount);
-              setAmountInput(transaction.amount.toFixed(2).replace(".", ","));
-              setCategory(transaction.category);
-              setType(transaction.type);
-              setDate(transaction.date);
-            }}
-          >
-            Resetar
-          </motion.button>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 

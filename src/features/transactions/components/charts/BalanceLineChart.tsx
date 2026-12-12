@@ -15,13 +15,11 @@ interface BalanceLineChartProps {
 }
 
 const BalanceLineChart: React.FC<BalanceLineChartProps> = ({ data }) => {
-  const isDark = document.documentElement.classList.contains("dark");
-
-  const axisColor = isDark ? "#aaaacc" : "#000000";
-  const gridColor = isDark ? "#ffffff15" : "#e5e7eb";
-  const tooltipBackground = isDark ? "#1a1a2e" : "#00000060";
-  const tooltipBorder = isDark ? "#6c63ff40" : "#00000060";
-  const lineColor = isDark ? "#4f9eff" : "#2563EB";
+  const axisColor = "#cbd5e1";
+  const gridColor = "#ffffff15";
+  const tooltipBackground = "#0f172a";
+  const tooltipBorder = "#6366f180";
+  const lineColor = "#818cf8";
 
   return (
     <ResponsiveContainer

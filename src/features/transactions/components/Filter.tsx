@@ -1,13 +1,13 @@
-import { Funnel, X } from "lucide-react";
+import { Funnel, X, Search, ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { FaSearch } from "react-icons/fa";
 import type { Transaction } from "../model/transactionTypes";
 import { IncomeOptions, ExpenseOptions } from "../model/transactionOptions";
 import {
   TransactionTypeOptions,
   PeriodOptions,
 } from "../model/transactionOptions";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "motion/react";
+import { dropdownPanel } from "@/shared/utils/motion";
 
 interface FilterProps {
   searchQuery: string;
@@ -20,6 +20,12 @@ interface FilterProps {
   category: string;
   setCategory: (category: string) => void;
 }
+
+const selectClass =
+  "w-full bg-white/95 h-11 border border-white/20 rounded-xl px-3.5 pr-9 cursor-pointer text-sm font-medium text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 hover:border-white/40 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50";
+
+const itemClass =
+  "px-3 py-2 text-sm font-medium cursor-pointer transition-colors text-slate-300 hover:bg-white/10 hover:text-indigo-300";
 
 const Filter: React.FC<FilterProps> = ({
   searchQuery,
@@ -52,6 +58,10 @@ const Filter: React.FC<FilterProps> = ({
   /* - Definições - */
 
   const filterRef = useRef<HTMLDivElement | null>(null);
+
+  const activeFilters = [selectedPeriod, selectedType, selectedCategory].filter(
+    Boolean,
+  ).length;
 
   /* - Funções - */
 
@@ -86,69 +96,93 @@ const Filter: React.FC<FilterProps> = ({
   }, [isCategoryOpen, isPeriodOpen, isTypeOpen]);
 
   return (
-    <>
-      <div className="flex flex-col mt-8 mb-4 px-4 md:px-6 lg:px-8 bg-white dark:bg-[#1a1a2e] w-full h-fit rounded-xl text-md border border-gray-500/50 dark:border-white/10 mx-auto">
-        {/* - Searchbar - */}
+    <div className="mt-8 mb-2 w-full rounded-2xl border border-white/15 bg-white/8 backdrop-blur-2xl text-base shadow-2xl shadow-black/30 transition-colors">
+      {/* - Searchbar - */}
 
-        <div className="flex items-center gap-3 h-20 mt-6">
-          <div className="flex items-center bg-gray-100 dark:bg-[#0f0f13] h-12 w-full border border-gray-300 dark:border-white/10 rounded-xl px-4 text-md">
-            <FaSearch
-              className="text-gray-400 dark:text-[#555577]"
-              size={16}
-            />
+      <div className="flex items-center gap-2.5 p-4">
+        <div className="flex items-center h-11 w-full rounded-xl border border-white/20 bg-white/95 px-3.5 text-base transition-all duration-200 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-400/50">
+          <Search className="h-4 w-4 shrink-0 text-slate-500" />
 
-            <input
-              className="w-full outline-none bg-transparent text-gray-700 dark:text-[#e2e2ef] text-md placeholder-gray-400 dark:placeholder-[#555577] ml-2"
-              type="text"
-              placeholder="Buscar transação por título..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-          </div>
+          <input
+            className="ml-2.5 w-full bg-transparent outline-none text-sm font-medium text-slate-800 placeholder:text-slate-400"
+            type="text"
+            placeholder="Buscar transação por título..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
 
-          <motion.button
-            className="flex items-center gap-2 bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] shadow-lg hover:from-blue-500 hover:to-indigo-500 dark:hover:from-[#7c74ff] dark:hover:to-[#6560f0] text-white h-11 px-4 rounded-lg font-semibold transition-colors cursor-pointer"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={() => setIsFilterOpen(!isFilterOpen)}
-          >
-            <Funnel size={14} />
-            Filtros
-          </motion.button>
+          {searchQuery && (
+            <button
+              type="button"
+              aria-label="Limpar busca"
+              onClick={() => setSearchQuery("")}
+              className="shrink-0 rounded-lg p-1 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
 
-        {/* - Inputs - */}
+        <motion.button
+          className="relative flex items-center gap-2 h-11 px-4 shrink-0 rounded-xl bg-linear-to-r from-indigo-500 to-violet-600 shadow-md shadow-indigo-950/40 hover:from-indigo-400 hover:to-violet-500 text-white text-sm font-semibold transition-all cursor-pointer"
+          whileTap={{ scale: 0.97 }}
+          onClick={() => setIsFilterOpen(!isFilterOpen)}
+        >
+          <Funnel size={14} />
+          <span className="hidden sm:inline">Filtros</span>
 
+          {activeFilters > 0 && (
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1 text-[11px] font-bold">
+              {activeFilters}
+            </span>
+          )}
+        </motion.button>
+      </div>
+
+      {/* - Inputs - */}
+
+      <AnimatePresence initial={false}>
         {isFilterOpen && (
-          <div
-            className="grid grid-cols-3 mt-6 relative gap-3"
+          <motion.div
+            variants={dropdownPanel}
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            className="relative grid grid-cols-1 sm:grid-cols-3 gap-3 px-4 pb-1"
             ref={filterRef}
           >
             {/* - Período - */}
 
-            <div className="full relative">
-              <label className="text-gray-700 dark:text-[#aaaacc] font-semibold mb-2 block">
+            <div className="relative">
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                 Período
               </label>
 
-              <input
-                className="w-full bg-gray-100 dark:bg-[#0f0f13] h-12 border border-gray-300 dark:border-white/10 rounded-xl px-4 cursor-pointer text-md text-gray-700 dark:text-[#e2e2ef] placeholder-gray-400 dark:placeholder-[#555577] outline-none"
-                type="text"
-                placeholder="Todos os períodos"
-                value={selectedPeriod}
-                readOnly
-                onClick={() => {
-                  setIsPeriodOpen((prev) => !prev);
-                  setIsTypeOpen(false);
-                  setIsCategoryOpen(false);
-                }}
-              />
+              <div className="relative">
+                <input
+                  className={selectClass}
+                  type="text"
+                  placeholder="Todos os períodos"
+                  value={selectedPeriod}
+                  readOnly
+                  onClick={() => {
+                    setIsPeriodOpen((prev) => !prev);
+                    setIsTypeOpen(false);
+                    setIsCategoryOpen(false);
+                  }}
+                />
+                <ChevronDown
+                  className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-transform duration-200 ${
+                    isPeriodOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
 
               {isPeriodOpen && (
-                <ul className="absolute z-1 mt-2 w-full bg-white dark:bg-[#1e1e2e] border border-gray-200 dark:border-white/10 rounded-xl shadow-lg max-h-60 overflow-y-auto">
+                <ul className="absolute z-20 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 no-scrollbar">
                   {PeriodOptions.map((option) => (
                     <li
-                      className="px-4 py-2 text-md text-gray-700 dark:text-[#aaaacc] cursor-pointer hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 hover:text-blue-600 dark:hover:text-[#a09cff] transition-colors"
+                      className={itemClass}
                       key={option}
                       onClick={() => {
                         setSelectedPeriod(option);
@@ -165,29 +199,36 @@ const Filter: React.FC<FilterProps> = ({
 
             {/* - Tipo - */}
 
-            <div className="w-full relative">
-              <label className="text-gray-700 dark:text-[#aaaacc] font-semibold mb-2 block">
+            <div className="relative">
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                 Tipo
               </label>
 
-              <input
-                className="w-full bg-gray-100 dark:bg-[#0f0f13] h-12 border border-gray-300 dark:border-white/10 rounded-xl px-4 cursor-pointer text-md text-gray-700 dark:text-[#e2e2ef] placeholder-gray-400 dark:placeholder-[#555577] outline-none"
-                type="text"
-                placeholder="Todos os tipos"
-                value={selectedType}
-                readOnly
-                onClick={() => {
-                  setIsTypeOpen((prev) => !prev);
-                  setIsPeriodOpen(false);
-                  setIsCategoryOpen(false);
-                }}
-              />
+              <div className="relative">
+                <input
+                  className={selectClass}
+                  type="text"
+                  placeholder="Todos os tipos"
+                  value={selectedType}
+                  readOnly
+                  onClick={() => {
+                    setIsTypeOpen((prev) => !prev);
+                    setIsPeriodOpen(false);
+                    setIsCategoryOpen(false);
+                  }}
+                />
+                <ChevronDown
+                  className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-transform duration-200 ${
+                    isTypeOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
 
               {isTypeOpen && (
-                <ul className="absolute z-1 mt-2 w-full bg-white dark:bg-[#1e1e2e] border border-gray-200 dark:border-white/10 rounded-xl shadow-lg">
+                <ul className="absolute z-20 mt-2 w-full rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50">
                   {TransactionTypeOptions.map((option) => (
                     <li
-                      className="px-4 py-2 text-md text-gray-700 dark:text-[#aaaacc] cursor-pointer hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 hover:text-blue-600 dark:hover:text-[#a09cff] transition-colors"
+                      className={itemClass}
                       key={option}
                       onClick={() => {
                         setSelectedType(option);
@@ -206,35 +247,42 @@ const Filter: React.FC<FilterProps> = ({
 
             {/* - Categoria - */}
 
-            <div className="w-full relative">
-              <label className="text-gray-700 dark:text-[#aaaacc] font-semibold mb-2 block">
+            <div className="relative">
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                 Categoria
               </label>
 
-              <input
-                className="w-full bg-gray-100 dark:bg-[#0f0f13] h-12 border border-gray-300 dark:border-white/10 rounded-xl px-4 cursor-pointer text-md text-gray-700 dark:text-[#e2e2ef] placeholder-gray-400 dark:placeholder-[#555577] outline-none"
-                type="text"
-                placeholder="Todas as categorias"
-                value={selectedCategory}
-                readOnly
-                onClick={() => {
-                  setIsCategoryOpen((prev) => !prev);
-                  setIsPeriodOpen(false);
-                  setIsTypeOpen(false);
-                }}
-              />
+              <div className="relative">
+                <input
+                  className={selectClass}
+                  type="text"
+                  placeholder="Todas as categorias"
+                  value={selectedCategory}
+                  readOnly
+                  onClick={() => {
+                    setIsCategoryOpen((prev) => !prev);
+                    setIsPeriodOpen(false);
+                    setIsTypeOpen(false);
+                  }}
+                />
+                <ChevronDown
+                  className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-transform duration-200 ${
+                    isCategoryOpen ? "rotate-180" : ""
+                  }`}
+                />
+              </div>
 
               {isCategoryOpen && (
-                <ul className="absolute z-1 mt-2 w-full bg-white dark:bg-[#1e1e2e] border border-gray-200 dark:border-white/10 rounded-xl shadow-lg max-h-72 overflow-y-auto">
+                <ul className="absolute z-20 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 no-scrollbar">
                   {type !== "Saída" && (
                     <>
-                      <span className="block px-4 py-2 text-md font-semibold tracking-wide text-white bg-black dark:bg-[#6c63ff]/30 dark:text-[#a09cff]">
+                      <li className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
                         Entrada
-                      </span>
+                      </li>
                       {IncomeOptions.map((option) => (
                         <li
                           key={option}
-                          className="px-4 py-2 text-sm text-gray-700 dark:text-[#aaaacc] cursor-pointer hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 hover:text-blue-600 dark:hover:text-[#a09cff] transition-colors"
+                          className={itemClass}
                           onClick={() => {
                             setSelectedCategory(option);
                             setCategory(option);
@@ -251,13 +299,13 @@ const Filter: React.FC<FilterProps> = ({
 
                   {type !== "Entrada" && (
                     <>
-                      <span className="block px-4 py-2 text-md font-semibold tracking-wide text-white bg-black dark:bg-[#e24b4a]/20 dark:text-[#e24b4a]">
+                      <li className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-rose-400">
                         Saída
-                      </span>
+                      </li>
                       {ExpenseOptions.map((option) => (
                         <li
                           key={option}
-                          className="px-4 py-2 text-sm text-gray-700 dark:text-[#aaaacc] cursor-pointer hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 hover:text-blue-600 dark:hover:text-[#a09cff] transition-colors"
+                          className={itemClass}
                           onClick={() => {
                             setSelectedCategory(option);
                             setCategory(option);
@@ -274,33 +322,32 @@ const Filter: React.FC<FilterProps> = ({
                 </ul>
               )}
             </div>
-          </div>
+          </motion.div>
         )}
+      </AnimatePresence>
 
-        {/* - Footer - */}
+      {/* - Footer - */}
 
-        <div className="flex justify-between items-center py-4 pb-6">
-          <motion.button
-            className="flex items-center font-semibold text-gray-600 dark:text-[#555577] hover:text-black dark:hover:text-[#aaaacc] cursor-pointer transition-colors"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleClearFilters}
-          >
-            <X className="mr-2" />
-            Limpar Filtros
-          </motion.button>
+      <div className="flex items-center justify-between gap-4 px-4 py-3.5">
+        <motion.button
+          className="flex items-center gap-1.5 text-sm font-semibold text-slate-400 hover:text-white cursor-pointer transition-colors disabled:opacity-40"
+          whileTap={{ scale: 0.97 }}
+          onClick={handleClearFilters}
+        >
+          <X className="h-4 w-4" />
+          Limpar Filtros
+        </motion.button>
 
-          <p className="font-semibold text-md text-gray-700 dark:text-[#aaaacc]">
-            <span className="text-blue-600 dark:text-[#a09cff] mr-2">
-              {filteredTransactions.length}
-            </span>
-            {filteredTransactions.length === 1
-              ? "Transação Encontrada"
-              : "Transações Encontradas"}
-          </p>
-        </div>
+        <p className="text-sm font-medium text-slate-400">
+          <span className="mr-1.5 font-bold text-indigo-300">
+            {filteredTransactions.length}
+          </span>
+          {filteredTransactions.length === 1
+            ? "Transação Encontrada"
+            : "Transações Encontradas"}
+        </p>
       </div>
-    </>
+    </div>
   );
 };
 

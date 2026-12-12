@@ -1,3 +1,5 @@
+"use client";
+
 import { useEffect, useMemo, useState } from "react";
 import {
   TransactionForm,
@@ -9,6 +11,7 @@ import {
   useTransactionContext,
 } from "../../features/transactions";
 import { useMobileContext } from "@/features/transactions/hooks/useMobileContext";
+import { calculatePeriod } from "@/shared/utils/date";
 
 export interface MainContentProps {
   isMobileFormOpen: boolean;
@@ -82,7 +85,11 @@ const MainContent = () => {
     }
 
     if (period) {
-      result = result.filter((transaction) => transaction.period === period);
+      /* - Deriva o período da data a cada render para nunca ficar obsoleto - */
+
+      result = result.filter(
+        (transaction) => calculatePeriod(transaction.date) === period,
+      );
     }
 
     if (category) {
@@ -106,8 +113,8 @@ const MainContent = () => {
   }, [isMobileFormOpen, isMobileTransactionListOpen]);
 
   return (
-    <div className="w-full flex flex-1 flex-col bg-gray-100 dark:bg-[#0f0f13]">
-      <main className="flex-1">
+    <div className="w-full flex flex-1 flex-col bg-transparent transition-colors duration-300">
+      <main className="flex-1 w-full">
         {isMobile && (
           <MobileActionBar
             OpenForm={() => setIsMobileFormOpen(true)}
@@ -117,7 +124,7 @@ const MainContent = () => {
           />
         )}
 
-        <div className="flex w-screen flex-1 gap-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-gray-100 dark:bg-[#0f0f13]">
+        <div className="flex w-full flex-1 items-start gap-6 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 bg-transparent transition-colors duration-300">
           {!isMobile && (
             <TransactionForm
               {...formProps}
@@ -126,7 +133,7 @@ const MainContent = () => {
           )}
 
           {(isMobileLandscape || isDesktop) && (
-            <div className="flex flex-col flex-1 bg-gray-100 dark:bg-[#0f0f13]">
+            <div className="flex flex-col flex-1 min-w-0 bg-transparent transition-colors duration-300">
               <Filter
                 searchQuery={searchQuery}
                 setSearchQuery={setSearchQuery}

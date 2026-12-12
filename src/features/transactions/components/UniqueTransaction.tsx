@@ -1,24 +1,28 @@
 import { LuDot } from "react-icons/lu";
 import type { Transaction } from "../model/transactionTypes";
 import { FaPenAlt, FaTrashAlt } from "react-icons/fa";
+import { parseTransactionDate } from "@/shared/utils/date";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useState } from "react";
 import { Modal } from "./Modal";
 import { ExpenseIcons, IncomeIcons } from "../model/categoryIcons";
 import { useTransactionContext } from "../hooks/useTransactionContext";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 
 interface UniqueTransactionProps {
   transaction: Transaction;
   ExpenseOptions: string[];
   IncomeOptions: string[];
+  /** Permite esconder o cabeçalho de data quando a lista já o agrupa */
+  showDateHeader?: boolean;
 }
 
 const UniqueTransaction: React.FC<UniqueTransactionProps> = ({
   transaction,
   ExpenseOptions,
   IncomeOptions,
+  showDateHeader = true,
 }) => {
   /* - Puxando do context - */
 
@@ -40,79 +44,91 @@ const UniqueTransaction: React.FC<UniqueTransactionProps> = ({
 
   /* - Definições - */
 
-  const [year, month, day] = transaction.date.split("-").map(Number);
-  const transactionDate = new Date(year, month - 1, day);
+  const transactionDate = parseTransactionDate(transaction.date);
 
-  const formattedDate = format(
-    transactionDate,
-    "EEEE, dd 'de' MMMM 'de' yyyy",
-    { locale: ptBR },
-  ).toUpperCase();
+  const formattedDate = transactionDate
+    ? format(transactionDate, "EEEE, dd 'de' MMMM 'de' yyyy", {
+        locale: ptBR,
+      }).toUpperCase()
+    : "DATA INVÁLIDA";
 
-  const anotherFormattedDate = format(transactionDate, "dd/MM/yyyy");
+  const anotherFormattedDate = transactionDate
+    ? format(transactionDate, "dd/MM/yyyy")
+    : "--/--/----";
 
-  const categoryIcon =
-    transaction.type === "Entrada"
-      ? IncomeIcons[transaction.category as keyof typeof IncomeIcons]?.icon
-      : ExpenseIcons[transaction.category as keyof typeof ExpenseIcons]?.icon;
+  const isIncome = transaction.type === "Entrada";
+
+  const categoryIcon = isIncome
+    ? IncomeIcons[transaction.category as keyof typeof IncomeIcons]?.icon
+    : ExpenseIcons[transaction.category as keyof typeof ExpenseIcons]?.icon;
+
+  const formattedAmount = transaction.amount.toLocaleString("pt-BR", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   return (
     <div>
-      <h1 className="text-gray-600/70 dark:text-[#555577] font-bold text-[clamp(0.8rem,1.1vw,1rem)] mb-1 pl-4s">
-        {formattedDate}
-      </h1>
+      {showDateHeader && (
+        <h2 className="mb-1 pl-1 text-[11px] font-bold uppercase tracking-[0.14em] text-slate-400 sm:text-xs">
+          {formattedDate}
+        </h2>
+      )}
 
       <motion.div
-        className="relative bg-white dark:bg-[#1a1a2e] text-black dark:text-[#e2e2ef] flex items-center border border-gray-500/50 dark:border-white/10 shadow-none hover:shadow-sm hover:shadow-gray-900 dark:hover:shadow-[#e9d5ff] rounded-xl md:h-25 h-25 px-4 py-3 mb-6 w-87 md:w-full md:max-w-3xl"
-        whileHover={{ scale: 1.02 }}
+        className="group relative flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/5 px-3 py-3 shadow-lg shadow-black/10 backdrop-blur-xl transition-colors hover:border-indigo-400/40 hover:bg-white/10 sm:gap-4 sm:px-4 sm:py-4"
+        whileHover={{ y: -2 }}
+        transition={{ type: "spring", stiffness: 320, damping: 26 }}
       >
         {/* - Ícone de categoria - */}
 
         <div
-          className="hidden md:flex md:self-center md:justify-center md:items-center md:text-2xl bg-linear-to-br from-blue-400 via-indigo-400 to-purple-400 dark:from-[#6c63ff]/30 dark:via-[#4f46e5]/30 dark:to-[#a09cff]/30 dark:border dark:border-[#6c63ff]/30 md:rounded-full md:w-14 md:h-14 md:p-3 md:border border-gray-500/50"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-lg text-indigo-300 sm:h-12 sm:w-12 sm:text-xl"
           data-testid="category-icon"
         >
-          <span className="flex justify-center items-center leading-none">
+          <span className="flex items-center justify-center leading-none">
             {categoryIcon}
           </span>
         </div>
 
         {/* - Título e categoria - */}
 
-        <div className="flex flex-col text-gray-700 dark:text-[#e2e2ef] font-bold text-[clamp(0.8rem,1.1vw,1rem)] ml-2 md:ml-4 md:px-4 px-2 md:py-2 py-1">
-          {transaction.title}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p
+            className="truncate text-sm font-semibold text-white sm:text-base"
+            title={transaction.title}
+          >
+            {transaction.title}
+          </p>
 
-          <div className="flex text-sm text-gray-600/70 dark:text-[#555577] font-semibold mt-2">
-            <span>{transaction.category}</span>
+          <div className="flex min-w-0 items-center gap-1 text-xs font-medium text-slate-400 sm:text-sm">
+            <span className="truncate">{transaction.category}</span>
 
-            <LuDot className="hidden md:inline md:h-5 md:w-5" />
+            <LuDot className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
 
-            <span className="hidden md:inline">{anotherFormattedDate}</span>
+            <span className="shrink-0 tabular-nums">
+              {anotherFormattedDate}
+            </span>
           </div>
         </div>
 
         {/* - Valor e badge - */}
 
-        <div className="flex flex-col ml-auto px-4 md:px-6 lg:px-8 md:mr-35 items-end">
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
           <div
-            className={`text-[clamp(0.8rem,1.1vw,1rem)] font-bold md:mb-3 mr-15 md:mr-0 max-w-40 truncate ${
-              transaction.type === "Entrada"
-                ? "text-green-600 dark:text-[#1d9e75]"
-                : "text-red-600 dark:text-[#e24b4a]"
+            className={`text-sm font-bold tabular-nums sm:text-base ${
+              isIncome ? "text-emerald-400" : "text-rose-400"
             }`}
           >
-            R$ {transaction.type === "Entrada" ? "+ " : "- "}
-            {transaction.amount.toLocaleString("pt-BR", {
-              minimumFractionDigits: 2,
-              maximumFractionDigits: 2,
-            })}
+            R$ {isIncome ? "+ " : "- "}
+            {formattedAmount}
           </div>
 
           <span
-            className={`md:text-sm text-xs border rounded-full px-2 font-bold w-fit mr-15 md:mr-0 ${
-              transaction.type === "Entrada"
-                ? "border-green-600 bg-green-200 hover:border-green-800 hover:bg-green-300 text-green-600 dark:border-[#1d9e75]/50 dark:bg-[#1d9e75]/20 dark:hover:bg-[#1d9e75]/30 dark:text-[#1d9e75]"
-                : "border-red-600 bg-red-200 hover:border-red-800 hover:bg-red-300 text-red-600 dark:border-[#e24b4a]/50 dark:bg-[#e24b4a]/20 dark:hover:bg-[#e24b4a]/30 dark:text-[#e24b4a]"
+            className={`w-fit rounded-full border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide transition-colors sm:text-xs ${
+              isIncome
+                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25"
+                : "border-rose-400/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25"
             }`}
           >
             {transaction.type}
@@ -121,16 +137,16 @@ const UniqueTransaction: React.FC<UniqueTransactionProps> = ({
 
         {/* - Botões de ação - */}
 
-        <div className="absolute top-3 right-3 flex md:flex-row flex-col gap-4 md:m-4">
+        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
           <FaPenAlt
-            className="md:h-10 md:w-10 h-7 w-5 mr-3 md:mr-0 md:p-2 md:hover:p-1.5 text-black dark:text-[#555577] hover:bg-gray-200 dark:hover:bg-[#6c63ff]/30 hover:text-blue-600 dark:hover:text-[#4f9eff] dark:hover:border-[#6c63ff]/30 rounded-lg cursor-pointer transition-colors"
+            className="h-8 w-8 cursor-pointer rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-indigo-300"
             aria-label="edit-button"
             data-testid="FaPenAlt"
             onClick={() => setIsModalOpen(true)}
           />
 
           <FaTrashAlt
-            className="md:h-10 md:w-10 h-7 w-5 mr-3 md:mr-0 md:p-2 md:hover:p-1.5 text-black dark:text-[#555577] hover:bg-gray-200 dark:hover:bg-[#e24b4a]/30 hover:text-red-600 dark:hover:text-[#e24b4a] dark:hover:border-[#e24b4a]/30 rounded-lg cursor-pointer transition-colors"
+            className="h-8 w-8 cursor-pointer rounded-lg p-2 text-slate-400 transition-colors hover:bg-white/10 hover:text-rose-300"
             aria-label="delete-button"
             data-testid="FaTrashAlt"
             onClick={() => handleDeleteTransaction(transaction.id!)}

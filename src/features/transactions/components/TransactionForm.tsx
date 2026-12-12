@@ -1,4 +1,11 @@
-import { Plus, X } from "lucide-react";
+import {
+  Plus,
+  X,
+  ChevronDown,
+  Loader2,
+  ArrowDownCircle,
+  ArrowUpCircle,
+} from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import {
   ExpenseOptions,
@@ -14,8 +21,9 @@ import { calculatePeriod, formatTodayString } from "../../../shared/utils/date";
 import { createTransaction } from "../services/transactionService";
 import { supabase } from "../../../../supabase/supabase";
 import { useTransactionContext } from "../hooks/useTransactionContext";
+import { useToast } from "@/shared/context/ToastContext";
 import { regex, masks } from "@/shared";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import { transactionFormVariants } from "../model/variants";
 
 type Variant = "desktop" | "landscape" | "mobile";
@@ -32,6 +40,9 @@ export interface TransactionFormProps {
   setIsMobileFormOpen?: (open: boolean) => void;
 }
 
+const inputBase =
+  "w-full bg-white/95 px-4 h-12 border border-white/20 rounded-xl outline-none text-sm font-medium text-slate-800 placeholder:text-slate-400 transition-all duration-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50";
+
 const TransactionForm: React.FC<TransactionFormProps> = ({
   variant,
   title,
@@ -46,12 +57,14 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   /* - Puxando do context - */
 
   const { fetchTransactions } = useTransactionContext();
+  const toast = useToast();
 
   /* - Estados do form - */
 
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("");
   const [formType, setFormType] = useState<"Entrada" | "Saída" | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
 
   /* - Definições - */
 
@@ -116,7 +129,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
     setIsOpen(false);
   };
 
-  // 5. Abre ou fecha a lista de categorias a depender do tipo escolhido"
+  // 5. Abre ou fecha a lista de categorias a depender do tipo escolhido
 
   const handleToggleDropDown = () => {
     if (!formType) return;
@@ -127,9 +140,10 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (!formType || !selectedCategory) {
-      alert("Todos os campos são obrigatórios");
+      toast.error("Selecione o tipo e a categoria da transação.");
       return;
     }
 
@@ -137,7 +151,10 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
       data: { user },
     } = await supabase.auth.getUser();
 
-    if (!user) throw new Error("Usuário não autenticado");
+    if (!user) {
+      toast.error("Sessão expirada. Faça login novamente.");
+      return;
+    }
 
     const newTransaction: NewTransaction = {
       title: title.trim(),
@@ -148,6 +165,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
       period: calculatePeriod(date).trim() as Period,
     };
 
+    setIsSubmitting(true);
     try {
       await createTransaction(newTransaction);
       await fetchTransactions();
@@ -158,12 +176,15 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
       setFormType(null);
       setSelectedCategory("");
       setIsOpen(false);
+      toast.success("Transação adicionada com sucesso!");
       if (isMobile) setIsMobileFormOpen?.(false);
     } catch (error) {
       console.log("Erro ao criar transação:", error);
-      alert(
+      toast.error(
         "Não foi possível adicionar a transação. Verifique os valores e tente novamente.",
       );
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -177,51 +198,60 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
   /* - Botões de tipo - */
 
   const TypeButtons = isMobile ? (
-    <div className="flex gap-4">
-      {TransactionTypeOptions.map((type) => (
-        <button
-          key={type}
-          type="button"
-          onClick={() => handleSelectType(type)}
-          className={`flex-1 py-2 rounded-lg border font-bold transition outline-none focus:outline-none ${
-            formType === type
-              ? type === "Entrada"
-                ? "bg-green-100 dark:bg-[#1d9e75]/20 border-green-600 dark:border-[#1d9e75] text-green-600 dark:text-[#1d9e75]"
-                : "bg-red-100 dark:bg-[#e24b4a]/20 border-red-600 dark:border-[#e24b4a] text-red-600 dark:text-[#e24b4a]"
-              : "bg-gray-100 dark:bg-[#0f0f13] border-gray-500/50 dark:border-white/10 text-gray-700 dark:text-[#aaaacc]"
-          }`}
-        >
-          {type}
-        </button>
-      ))}
+    <div className="grid grid-cols-2 gap-3">
+      {TransactionTypeOptions.map((type) => {
+        const active = formType === type;
+        const isIncome = type === "Entrada";
+        return (
+          <button
+            key={type}
+            type="button"
+            onClick={() => handleSelectType(type)}
+            className={`flex items-center justify-center gap-2 h-12 rounded-xl border text-sm font-semibold transition-all duration-200 outline-none active:scale-[0.98] ${
+              active
+                ? isIncome
+                  ? "bg-emerald-500/20 border-emerald-400/60 text-green-600"
+                  : "bg-rose-500/20 border-rose-400/60 text-red-600"
+                : "bg-white/5 border-white/15 text-slate-300"
+            }`}
+          >
+            {isIncome ? (
+              <ArrowDownCircle className="h-4 w-4" />
+            ) : (
+              <ArrowUpCircle className="h-4 w-4" />
+            )}
+            {type}
+          </button>
+        );
+      })}
     </div>
   ) : (
-    <div className="flex gap-8 sm:gap-4 justify-center mb-4">
+    <div className="grid grid-cols-2 gap-3 mb-4">
       <motion.button
-        className={`font-bold py-2 px-4 w-45 h-12 rounded-lg border cursor-pointer transition-colors ${
+        className={`flex items-center justify-center gap-2 font-semibold h-12 rounded-xl border cursor-pointer transition-all duration-200 ${
           formType === "Entrada"
-            ? "bg-green-100 dark:bg-[#1d9e75]/20 text-green-600 dark:text-[#1d9e75] border-green-600 dark:border-[#1d9e75]"
-            : "bg-gray-100 dark:bg-[#0f0f13] text-gray-700 dark:text-[#aaaacc] border-gray-500/50 dark:border-white/10 hover:bg-green-100 dark:hover:bg-[#1d9e75]/20 hover:text-green-600 dark:hover:text-[#1d9e75] hover:border-green-600 dark:hover:border-[#1d9e75]"
+            ? "bg-emerald-500/20 text-green-600 border-emerald-400/60"
+            : "bg-white/5 text-slate-300 border-white/15 hover:bg-emerald-500/10 hover:text-emerald-300 hover:border-emerald-400/50"
         }`}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+        whileTap={{ scale: 0.97 }}
         type="button"
         onClick={() => handleSelectType("Entrada")}
       >
+        <ArrowDownCircle className="h-4 w-4" />
         Entrada
       </motion.button>
 
       <motion.button
-        className={`font-bold py-2 px-4 w-45 h-12 rounded-lg border cursor-pointer transition-colors ${
+        className={`flex items-center justify-center gap-2 font-semibold h-12 rounded-xl border cursor-pointer transition-all duration-200 ${
           formType === "Saída"
-            ? "bg-red-100 dark:bg-[#e24b4a]/20 text-red-600 dark:text-[#e24b4a] border-red-600 dark:border-[#e24b4a]"
-            : "bg-gray-100 dark:bg-[#0f0f13] text-gray-700 dark:text-[#aaaacc] border-gray-500/50 dark:border-white/10 hover:bg-red-100 dark:hover:bg-[#e24b4a]/20 hover:text-red-600 dark:hover:text-[#e24b4a] hover:border-red-600 dark:hover:border-[#e24b4a]"
+            ? "bg-rose-500/20 text-red-600 border-rose-400/60"
+            : "bg-white/5 text-slate-300 border-white/15 hover:bg-rose-500/10 hover:text-rose-300 hover:border-rose-400/50"
         }`}
-        whileHover={{ scale: 1.05 }}
-        whileTap={{ scale: 0.95 }}
+        whileTap={{ scale: 0.97 }}
         type="button"
         onClick={() => handleSelectType("Saída")}
       >
+        <ArrowUpCircle className="h-4 w-4" />
         Saída
       </motion.button>
     </div>
@@ -238,24 +268,25 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
 
         <div
           className={`flex items-center gap-3 ${
-            isMobile ? "pb-4" : "md:w-full sm:max-w-70 flex py-2 mb-4 px-4 pt-6"
+            isMobile ? "pb-4" : "w-full pb-4 mb-5 border-b border-white/10"
           }`}
         >
-          <Plus
-            className={
-              isMobile
-                ? "bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] font-semibold shadow-lg text-white h-8 w-8 rounded-xl p-1"
-                : "bg-blue-200 dark:bg-[#6c63ff]/20 mr-3 h-8 w-8 rounded-xl text-blue-600 dark:text-[#a09cff]"
-            }
-          />
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-indigo-500 to-violet-600 text-white shadow-lg shadow-indigo-500/25">
+            <Plus className="h-5 w-5" />
+          </div>
 
-          <h1 className="font-bold text-black dark:text-[#e2e2ef] text-2xl">
-            Nova Transação
-          </h1>
+          <div className="min-w-0">
+            <h1 className="font-bold text-white text-lg tracking-tight">
+              Nova Transação
+            </h1>
+            <p className="text-xs text-slate-400">
+              Registre uma entrada ou saída
+            </p>
+          </div>
 
           {isMobile && (
             <button
-              className="ml-auto bg-black dark:bg-[#0f0f13] dark:border dark:border-white/10 dark:hover:bg-[#6c63ff]/20 h-8 w-8 rounded-xl flex items-center justify-center text-white dark:text-[#a09cff] transition-colors"
+              className="ml-auto flex h-9 w-9 items-center justify-center rounded-xl bg-white/10 border border-white/15 text-slate-200 transition-colors hover:bg-white/20 cursor-pointer"
               type="button"
               onClick={() => setIsMobileFormOpen?.(false)}
             >
@@ -270,7 +301,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           <label className={TransactionFrormVariant.label}>Título</label>
 
           <input
-            className="bg-gray-100 dark:bg-[#0f0f13] px-4 py-2 border border-gray-500/50 dark:border-white/10 rounded-lg w-full outline-none text-gray-700 dark:text-[#e2e2ef] placeholder-gray-400 dark:placeholder-[#555577]"
+            className={inputBase}
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -285,13 +316,11 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         <div className={TransactionFrormVariant.fieldWrapper}>
           <label className={TransactionFrormVariant.label}>Valor</label>
 
-          <div className="flex items-center bg-gray-100 dark:bg-[#0f0f13] border rounded-lg px-4 py-2 border-gray-500/50 dark:border-white/10 outline-none">
-            <span className="font-bold text-gray-700 dark:text-[#aaaacc]">
-              R$
-            </span>
+          <div className="flex items-center h-12 bg-white/95 border border-white/20 rounded-xl px-4 transition-all duration-200 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-400/50">
+            <span className="font-semibold text-slate-500 text-sm">R$</span>
 
             <input
-              className="pl-2 outline-none w-full bg-transparent text-gray-700 dark:text-[#e2e2ef] placeholder-gray-400 dark:placeholder-[#555577]"
+              className="h-full pl-2 outline-none w-full bg-transparent text-sm font-medium text-slate-800 placeholder:text-slate-400"
               type="text"
               inputMode={isMobile ? "decimal" : undefined}
               pattern={isMobile ? "[0-9]*[.,]?[0-9]{0,2}" : undefined}
@@ -313,17 +342,47 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         {/* - Categoria - */}
 
         <div
-          className={TransactionFrormVariant.fieldWrapper}
+          className={`${TransactionFrormVariant.fieldWrapper} relative`}
           ref={DropDownRef}
         >
           <label className={TransactionFrormVariant.label}>Categoria</label>
 
+          <div className="relative">
+            <input
+              className={`${inputBase} cursor-pointer pr-10 disabled:opacity-60 disabled:cursor-not-allowed`}
+              type="text"
+              value={selectedCategory}
+              readOnly
+              disabled={!formType}
+              onClick={handleToggleDropDown}
+              placeholder={
+                formType ? "Selecione uma categoria" : "Selecione o tipo primeiro"
+              }
+              required
+            />
+
+            <ChevronDown
+              className={`pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400 transition-transform duration-200 ${
+                isOpen ? "rotate-180" : ""
+              }`}
+            />
+          </div>
+
           {isOpen && formType && (
-            <ul className="bg-white dark:bg-[#1e1e2e] border border-gray-200 dark:border-white/10 rounded-lg shadow-sm mb-2">
+            <motion.ul
+              initial={{ opacity: 0, y: -6, scale: 0.98 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              className="absolute left-0 right-0 z-20 mt-2 max-h-56 overflow-y-auto rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 no-scrollbar"
+            >
               {(formType === "Saída" ? ExpenseOptions : IncomeOptions).map(
                 (option) => (
                   <li
-                    className="px-4 py-2 text-gray-700 dark:text-[#aaaacc] hover:bg-gray-100 dark:hover:bg-[#6c63ff]/20 dark:hover:text-[#a09cff] cursor-pointer transition-colors"
+                    className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium cursor-pointer transition-colors ${
+                      selectedCategory === option
+                        ? "bg-indigo-500/20 text-indigo-300"
+                        : "text-slate-300 hover:bg-white/10"
+                    }`}
                     key={option}
                     onClick={() => {
                       setSelectedCategory(option);
@@ -334,24 +393,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
                   </li>
                 ),
               )}
-            </ul>
-          )}
-
-          {!isOpen && (
-            <input
-              className="bg-gray-100 dark:bg-[#0f0f13] px-4 py-2 border border-gray-500/50 dark:border-white/10 rounded-lg w-full disabled:opacity-60 dark:disabled:opacity-30 outline-none text-gray-700 dark:text-[#e2e2ef] placeholder-gray-400 dark:placeholder-[#555577] cursor-pointer"
-              type="text"
-              value={selectedCategory}
-              readOnly
-              disabled={!formType}
-              onClick={handleToggleDropDown}
-              placeholder={
-                formType
-                  ? "Selecione uma categoria"
-                  : "Selecione o tipo primeiro"
-              }
-              required
-            />
+            </motion.ul>
           )}
         </div>
 
@@ -361,7 +403,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
           <label className={TransactionFrormVariant.label}>Data</label>
 
           <input
-            className="bg-gray-100 dark:bg-[#0f0f13] px-4 py-2 border border-gray-500/50 dark:border-white/10 rounded-lg w-full outline-none text-gray-700 dark:text-[#e2e2ef]"
+            className={inputBase}
             type="date"
             value={date}
             onChange={(e) => setDate(e.target.value)}
@@ -373,22 +415,24 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
 
         {/* - Botão Enviar - */}
 
-        {isMobile ? (
-          <button
-            type="submit"
-            className="w-full bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] font-semibold shadow-lg hover:from-blue-500 hover:to-indigo-500 dark:hover:from-[#7c74ff] dark:hover:to-[#6560f0] text-white py-2 rounded-lg transition-all"
-          >
-            Enviar
-          </button>
-        ) : (
-          <motion.button
-            className="w-full bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] font-semibold shadow-lg hover:from-blue-500 hover:to-indigo-500 dark:hover:from-[#7c74ff] dark:hover:to-[#6560f0] text-white rounded-lg h-12 mb-3 cursor-pointer transition-all"
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-          >
-            Enviar
-          </motion.button>
-        )}
+        <motion.button
+          type="submit"
+          disabled={isSubmitting}
+          className="flex w-full items-center justify-center gap-2 h-12 bg-linear-to-r from-indigo-500 to-violet-600 font-semibold text-white rounded-xl shadow-lg shadow-indigo-950/40 hover:from-indigo-400 hover:to-violet-500 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
+          whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
+        >
+          {isSubmitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin" />
+              Enviando...
+            </>
+          ) : (
+            <>
+              <Plus className="h-4 w-4" />
+              Enviar
+            </>
+          )}
+        </motion.button>
       </form>
     </div>
   );

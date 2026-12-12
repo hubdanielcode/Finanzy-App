@@ -76,13 +76,13 @@ const MobileFilter: React.FC<FilterProps> = ({
 
   return (
     <>
-      <div className="flex items-center gap-3 mb-4 mt-6 bg-white dark:bg-[#0f0f13] w-full max-w-fit overflow-auto">
-        <Funnel className="bg-blue-100 h-8 w-8 rounded-xl bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] font-semibold shadow-lg hover:from-blue-500 hover:to-indigo-500 text-white p-1.5 ml-4" />
-        <h1 className="font-bold text-2xl text-black dark:text-[#e2e2ef] bg-white dark:bg-[#0f0f13]">
+      <div className="flex items-center gap-3 mb-4 mt-6 bg-transparent w-full max-w-fit overflow-auto">
+        <Funnel className="h-8 w-8 rounded-xl bg-linear-to-r from-indigo-500 to-violet-600 shadow-lg shadow-indigo-950/40 text-white p-1.5 ml-4" />
+        <h1 className="font-bold text-2xl text-white bg-transparent">
           Filtrar Transações
         </h1>
         <button
-          className="absolute right-4 top-6 bg-black dark:bg-[#1a1a2e] dark:border dark:border-white/10 dark:hover:bg-[#6c63ff]/20 h-8 w-8 rounded-xl flex items-center justify-center text-white dark:text-[#a09cff]"
+          className="absolute right-4 top-6 bg-white/10 border border-white/15 hover:bg-white/20 h-8 w-8 rounded-xl flex items-center justify-center text-white"
           type="button"
           onClick={() => setIsMobileTransactionListOpen(false)}
         >
@@ -90,17 +90,14 @@ const MobileFilter: React.FC<FilterProps> = ({
         </button>
       </div>
 
-      <div className="flex flex-col sm:mt-8 bg-white dark:bg-[#0f0f13] sm:rounded-xl mx-auto w-full max-w-5xl">
+      <div className="flex flex-col sm:mt-8 bg-transparent sm:rounded-xl mx-auto w-full max-w-5xl">
         {/* - Searchbar - */}
 
         <div className="flex items-center gap-3 h-20 px-4">
-          <div className="flex items-center bg-gray-100 dark:bg-[#1a1a2e] h-12 w-full border border-gray-500/50 dark:border-white/10 rounded-xl px-4">
-            <FaSearch
-              className="text-gray-700 dark:text-[#aaaacc]"
-              size={16}
-            />
+          <div className="flex items-center bg-white/95 h-12 w-full border border-white/20 rounded-xl px-4">
+            <FaSearch className="text-slate-500" size={16} />
             <input
-              className="w-full outline-none text-gray-700 dark:text-[#e2e2ef] ml-2 bg-transparent placeholder:text-gray-400 dark:placeholder:text-[#555577]"
+              className="w-full outline-none text-slate-800 ml-2 bg-transparent placeholder:text-slate-400"
               type="text"
               placeholder="Buscar transação por título..."
               value={searchQuery}
@@ -111,7 +108,7 @@ const MobileFilter: React.FC<FilterProps> = ({
           {/* - Botão de abrir os filtros (só existe no desktop) - */}
 
           <button
-            className="hidden sm:flex items-center gap-2 bg-linear-to-r from-blue-600 to-indigo-600 dark:from-[#6c63ff] dark:to-[#4f46e5] font-semibold shadow-lg hover:from-blue-500 hover:to-indigo-500 dark:hover:from-[#7c74ff] dark:hover:to-[#6560f0] text-white h-11 px-4 rounded-lg transition-colors"
+            className="hidden sm:flex items-center gap-2 bg-linear-to-r from-indigo-500 to-violet-600 font-semibold shadow-lg shadow-indigo-950/40 hover:from-indigo-400 hover:to-violet-500 text-white h-11 px-4 rounded-lg transition-colors"
             onClick={() => setIsFilterOpen((prev) => !prev)}
           >
             <Funnel className="text-white h-8 w-8 rounded-xl p-1" />
@@ -130,23 +127,23 @@ const MobileFilter: React.FC<FilterProps> = ({
           {/* - Período - */}
 
           <div className="relative">
-            <label className="font-semibold text-gray-700 dark:text-[#aaaacc] mb-1 block">
+            <label className="font-semibold text-slate-300 mb-1 block">
               Período
             </label>
             <input
               readOnly
               value={selectedPeriod}
               placeholder="Todos os períodos"
-              className="w-full h-12 bg-gray-100 dark:bg-[#1a1a2e] border border-gray-500/50 dark:border-white/10 rounded-xl px-4 cursor-pointer text-gray-700 dark:text-[#e2e2ef] placeholder:text-gray-400 dark:placeholder:text-[#555577]"
+              className="w-full h-12 bg-white/95 border border-white/20 rounded-xl px-4 cursor-pointer text-slate-800 placeholder:text-slate-400"
               onClick={() => setOpen(open === "period" ? null : "period")}
             />
 
             {open === "period" && (
-              <ul className="absolute z-10 mt-2 w-full bg-white dark:bg-[#1e1e2e] border border-gray-200 dark:border-white/10 rounded-xl shadow-xl max-h-60 overflow-y-auto">
+              <ul className="absolute z-10 mt-2 w-full bg-slate-900/95 border border-white/15 rounded-xl shadow-2xl shadow-black/50 backdrop-blur-xl max-h-60 overflow-y-auto">
                 {PeriodOptions.map((option) => (
                   <li
                     key={option}
-                    className="px-4 py-2 cursor-pointer text-gray-700 dark:text-[#aaaacc] hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 dark:hover:text-[#a09cff] transition-colors"
+                    className="px-4 py-2 cursor-pointer text-slate-300 hover:bg-white/10 hover:text-indigo-200 transition-colors"
                     onClick={() => {
                       setSelectedPeriod(option);
                       setPeriod(option);
@@ -163,23 +160,23 @@ const MobileFilter: React.FC<FilterProps> = ({
           {/* - Tipo - */}
 
           <div className="relative">
-            <label className="font-semibold text-gray-700 dark:text-[#aaaacc] mb-1 block">
+            <label className="font-semibold text-slate-300 mb-1 block">
               Tipo
             </label>
             <input
               readOnly
               value={selectedType}
               placeholder="Todos os tipos"
-              className="w-full h-12 bg-gray-100 dark:bg-[#1a1a2e] border border-gray-500/50 dark:border-white/10 rounded-xl px-4 cursor-pointer text-gray-700 dark:text-[#e2e2ef] placeholder:text-gray-400 dark:placeholder:text-[#555577]"
+              className="w-full h-12 bg-white/95 border border-white/20 rounded-xl px-4 cursor-pointer text-slate-800 placeholder:text-slate-400"
               onClick={() => setOpen(open === "type" ? null : "type")}
             />
 
             {open === "type" && (
-              <ul className="absolute z-10 mt-2 w-full bg-white dark:bg-[#1e1e2e] border border-gray-200 dark:border-white/10 rounded-xl shadow-xl">
+              <ul className="absolute z-10 mt-2 w-full bg-slate-900/95 border border-white/15 rounded-xl shadow-2xl shadow-black/50 backdrop-blur-xl">
                 {TransactionTypeOptions.map((option) => (
                   <li
                     key={option}
-                    className="px-4 py-2 cursor-pointer text-gray-700 dark:text-[#aaaacc] hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 dark:hover:text-[#a09cff] transition-colors"
+                    className="px-4 py-2 cursor-pointer text-slate-300 hover:bg-white/10 hover:text-indigo-200 transition-colors"
                     onClick={() => {
                       setSelectedType(option);
                       setType(option);
@@ -198,28 +195,28 @@ const MobileFilter: React.FC<FilterProps> = ({
           {/* - Categoria - */}
 
           <div className="relative">
-            <label className="font-semibold text-gray-700 dark:text-[#aaaacc] mb-1 block">
+            <label className="font-semibold text-slate-300 mb-1 block">
               Categoria
             </label>
             <input
               readOnly
               value={selectedCategory}
               placeholder="Todas as categorias"
-              className="w-full h-12 bg-gray-100 dark:bg-[#1a1a2e] border border-gray-500/50 dark:border-white/10 rounded-xl px-4 cursor-pointer text-gray-700 dark:text-[#e2e2ef] placeholder:text-gray-400 dark:placeholder:text-[#555577]"
+              className="w-full h-12 bg-white/95 border border-white/20 rounded-xl px-4 cursor-pointer text-slate-800 placeholder:text-slate-400"
               onClick={() => setOpen(open === "category" ? null : "category")}
             />
 
             {open === "category" && (
-              <ul className="absolute z-10 mt-2 w-full bg-white dark:bg-[#1e1e2e] border border-gray-200 dark:border-white/10 rounded-xl shadow-xl max-h-72 overflow-y-auto">
+              <ul className="absolute z-10 mt-2 w-full bg-slate-900/95 border border-white/15 rounded-xl shadow-2xl shadow-black/50 backdrop-blur-xl max-h-72 overflow-y-auto">
                 {type !== "Saída" && (
                   <>
-                    <li className="px-4 py-2 font-semibold bg-black dark:bg-[#6c63ff]/30 text-white dark:text-[#a09cff]">
+                    <li className="px-4 py-2 font-semibold bg-indigo-500/20 text-indigo-200">
                       Entrada
                     </li>
                     {IncomeOptions.map((option) => (
                       <li
                         key={option}
-                        className="px-4 py-2 cursor-pointer text-gray-700 dark:text-[#aaaacc] hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 dark:hover:text-[#a09cff] transition-colors"
+                        className="px-4 py-2 cursor-pointer text-slate-300 hover:bg-white/10 hover:text-indigo-200 transition-colors"
                         onClick={() => {
                           setSelectedCategory(option);
                           setCategory(option);
@@ -234,13 +231,13 @@ const MobileFilter: React.FC<FilterProps> = ({
 
                 {type !== "Entrada" && (
                   <>
-                    <li className="px-4 py-2 font-semibold bg-black dark:bg-[#e24b4a]/30 text-white dark:text-[#e24b4a]">
+                    <li className="px-4 py-2 font-semibold bg-rose-500/20 text-rose-200">
                       Saída
                     </li>
                     {ExpenseOptions.map((option) => (
                       <li
                         key={option}
-                        className="px-4 py-2 cursor-pointer text-gray-700 dark:text-[#aaaacc] hover:bg-blue-200 dark:hover:bg-[#6c63ff]/20 dark:hover:text-[#a09cff] transition-colors"
+                        className="px-4 py-2 cursor-pointer text-slate-300 hover:bg-white/10 hover:text-indigo-200 transition-colors"
                         onClick={() => {
                           setSelectedCategory(option);
                           setCategory(option);
@@ -259,17 +256,17 @@ const MobileFilter: React.FC<FilterProps> = ({
 
         {/* - Footer - */}
 
-        <div className="flex p-4 border-b w-screen border-gray-500/50 dark:border-white/10">
+        <div className="flex p-4 border-b w-screen border-white/10">
           <button
             onClick={clearFilters}
-            className="flex items-center gap-2 font-semibold text-gray-600 dark:text-[#aaaacc] hover:text-black dark:hover:text-[#e2e2ef] transition-colors"
+            className="flex items-center gap-2 font-semibold text-slate-300 hover:text-white transition-colors"
           >
             <X />
             Limpar filtros
           </button>
 
-          <p className="font-semibold text-gray-700 dark:text-[#aaaacc] flex flex-1 justify-center items-center">
-            <span className="text-blue-600 dark:text-[#4f9eff] pr-2">
+          <p className="font-semibold text-slate-300 flex flex-1 justify-center items-center">
+            <span className="text-indigo-300 pr-2">
               {filteredTransactions.length}
             </span>
             {filteredTransactions.length === 1

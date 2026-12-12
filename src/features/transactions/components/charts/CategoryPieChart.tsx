@@ -6,7 +6,6 @@ import {
   PieChart,
   Pie,
 } from "recharts";
-import { useState, useEffect } from "react";
 import type { CategoryChartData } from "../../hooks/useCategoryChartData";
 
 interface CategoryPieChartProps {
@@ -43,26 +42,9 @@ const CategoryColors: Record<string, string> = {
 };
 
 const CategoryPieChart: React.FC<CategoryPieChartProps> = ({ data }) => {
-  const [isDark, setIsDark] = useState(
-    document.documentElement.classList.contains("dark"),
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains("dark"));
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const tooltipBackground = isDark ? "#1a1a2e" : "#00000060";
-  const tooltipBorder = isDark ? "#6c63ff40" : "#00000060";
-  const pieStroke = isDark ? "#0f0f13" : "#000000";
+  const tooltipBackground = "#0f172a";
+  const tooltipBorder = "#6366f180";
+  const pieStroke = "#0f172a";
 
   return (
     <ResponsiveContainer

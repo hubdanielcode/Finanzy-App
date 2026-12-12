@@ -1,6 +1,9 @@
+"use client";
+
 import { useMobileContext } from "@/features/transactions/hooks/useMobileContext";
 import { LuDot } from "react-icons/lu";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const appVersion = "v2.0.0";
 
@@ -10,40 +13,38 @@ const Footer = () => {
   const { isMobileFormOpen, isMobileTransactionListOpen } = useMobileContext();
 
   /* - Definições - */
-  const location = useLocation();
+  const pathname = usePathname();
 
   if (!isMobileFormOpen && !isMobileTransactionListOpen) {
     return (
-      <footer className="w-full border-t bg-[#222] dark:bg-[#0a0a10] text-white border-gray-500/50 dark:border-white/5 mt-8 sticky bottom-0 z-2">
-        <div className="w-full max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-sm min-w-0">
-          <span className="text-white dark:text-[#444]">
+      <footer className="w-full border-t bg-slate-950/70 backdrop-blur-md text-slate-400 border-white/10 mt-10 sticky bottom-0 z-2 transition-colors duration-300">
+        <div className="w-full max-w-7xl mx-auto px-4 py-4 flex flex-col md:flex-row items-center justify-between gap-2 text-xs sm:text-sm min-w-0">
+          <span className="text-slate-400">
             © {new Date().getFullYear()}{" "}
-            <strong className="dark:text-[#666]">Finanzy</strong> Todos os
+            <strong className="text-slate-100">Finanzy</strong> Todos os
             direitos reservados.
           </span>
 
           <Link
-            className="hover:underline text-white dark:text-[#444] dark:hover:text-[#8888aa] transition-colors"
-            to={"/politica-de-privacidade"}
-            state={{ from: location.pathname }}
+            className="hover:underline text-slate-400 hover:text-indigo-300 transition-colors"
+            href={`/politica-de-privacidade?from=${encodeURIComponent(pathname)}`}
           >
             Política de Privacidade
           </Link>
 
           <Link
-            className="hover:underline text-white dark:text-[#444] dark:hover:text-[#8888aa] transition-colors"
-            to={"/termos-de-uso"}
-            state={{ from: location.pathname }}
+            className="hover:underline text-slate-400 hover:text-indigo-300 transition-colors"
+            href={`/termos-de-uso?from=${encodeURIComponent(pathname)}`}
           >
             Termos de Uso
           </Link>
 
-          <span className="flex items-center gap-1 text-xs text-white dark:text-[#444]">
+          <span className="flex items-center gap-1 text-xs text-slate-500">
             <span>App desenvolvido por</span>
 
-            <strong className="dark:text-[#666]">Daniel Lorenzo</strong>
+            <strong className="text-slate-200">Daniel Lorenzo</strong>
 
-            <LuDot className="h-4 w-4 md:h-5 md:w-5 text-white dark:text-[#444]" />
+            <LuDot className="h-4 w-4 md:h-5 md:w-5 text-slate-500" />
 
             <span>{appVersion}</span>
           </span>

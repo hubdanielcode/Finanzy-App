@@ -1,5 +1,6 @@
 import type { Transaction } from "../../../model/transactionTypes";
 import { FaPenAlt, FaTrashAlt } from "react-icons/fa";
+import { parseTransactionDate } from "@/shared/utils/date";
 import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useState } from "react";
@@ -30,16 +31,17 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
 
   /* - Definições - */
 
-  const [year, month, day] = transaction.date.split("-").map(Number);
-  const transactionDate = new Date(year, month - 1, day);
+  const transactionDate = parseTransactionDate(transaction.date);
 
-  const formattedDate = format(
-    transactionDate,
-    "EEEE, dd 'de' MMMM 'de' yyyy",
-    { locale: ptBR },
-  ).toUpperCase();
+  const formattedDate = transactionDate
+    ? format(transactionDate, "EEEE, dd 'de' MMMM 'de' yyyy", {
+        locale: ptBR,
+      }).toUpperCase()
+    : "DATA INVÁLIDA";
 
-  const anotherFormattedDate = format(transactionDate, "dd/MM/yyyy");
+  const anotherFormattedDate = transactionDate
+    ? format(transactionDate, "dd/MM/yyyy")
+    : "--/--/----";
 
   const categoryIcon =
     transaction.type === "Entrada"
@@ -57,22 +59,22 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
 
   return (
     <div>
-      <h1 className="text-gray-600/70 dark:text-[#555577] font-bold text-[clamp(0.8rem,1.1vw,1rem)] pl-4">
+      <h1 className="text-slate-400 font-bold text-[clamp(0.8rem,1.1vw,1rem)] pl-4">
         {formattedDate}
       </h1>
 
-      <div className="relative bg-white dark:bg-[#1a1a2e] text-black dark:text-[#e2e2ef] flex items-center border border-gray-500/50 dark:border-white/10 rounded-xl h-25 px-4 py-3 mb-6 w-full max-w-3xl">
+      <div className="relative bg-white/5 backdrop-blur-xl text-white flex items-center border border-white/10 rounded-xl h-25 px-4 py-3 mb-6 w-full max-w-3xl">
         <div
-          className="flex items-center justify-center bg-linear-to-br from-blue-400 via-indigo-400 to-purple-400 dark:from-[#6c63ff]/40 dark:via-[#4f46e5]/40 dark:to-[#a09cff]/40 rounded-full w-12 h-12 p-3 border border-gray-500/50 dark:border-[#6c63ff]/30"
+          className="flex items-center justify-center bg-white/10 rounded-full w-12 h-12 p-3 border border-white/15 text-indigo-300"
           data-testid="category-icon"
         >
           {categoryIcon}
         </div>
 
-        <div className="flex flex-col text-gray-700 dark:text-[#e2e2ef] font-bold text-[clamp(0.8rem,1.1vw,1rem)] ml-2 px-2 py-1">
+        <div className="flex flex-col text-white font-bold text-[clamp(0.8rem,1.1vw,1rem)] ml-2 px-2 py-1">
           {transaction.title}
 
-          <div className="flex text-sm text-gray-600/70 dark:text-[#aaaacc] font-semibold mt-2">
+          <div className="flex text-sm text-slate-400 font-semibold mt-2">
             <span>{transaction.category} </span>
 
             <LuDot className="inline h-5 w-5" />
@@ -84,9 +86,7 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
         <div className="flex flex-col ml-auto px-4 mr-2 items-end">
           <div
             className={`text-[clamp(0.8rem,1.1vw,1rem)] font-bold mb-3 mr-15 max-w-40 truncate ${
-              transaction.type === "Entrada"
-                ? "text-green-600 dark:text-[#1d9e75]"
-                : "text-red-600 dark:text-[#e24b4a]"
+              transaction.type === "Entrada" ? "text-emerald-400" : "text-rose-400"
             }`}
           >
             R$ {transaction.type === "Entrada" ? "+ " : "- "}
@@ -99,8 +99,8 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
           <span
             className={`text-xs border rounded-full px-2 font-bold w-fit mr-15 ${
               transaction.type === "Entrada"
-                ? "border-green-600 bg-green-200 hover:border-green-800 hover:bg-green-300 text-green-600 dark:border-[#1d9e75] dark:bg-[#1d9e75]/20 dark:hover:bg-[#1d9e75]/30 dark:text-[#1d9e75]"
-                : "border-red-600 bg-red-200 hover:border-red-800 hover:bg-red-300 text-red-600 dark:border-[#e24b4a] dark:bg-[#e24b4a]/20 dark:hover:bg-[#e24b4a]/30 dark:text-[#e24b4a]"
+                ? "border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
+                : "border-rose-400/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300"
             }`}
           >
             {transaction.type}
@@ -109,13 +109,13 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
 
         <div className="absolute top-2 right-3 flex flex-col gap-1">
           <FaPenAlt
-            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-black dark:text-[#555577] hover:bg-gray-200 dark:hover:bg-[#6c63ff]/20 hover:text-blue-500 dark:hover:text-[#4f9eff] hover:border hover:border-gray-100 dark:hover:border-[#6c63ff]/30 rounded-lg cursor-pointer transition-colors"
+            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-slate-400 hover:bg-white/10 hover:text-indigo-300 hover:border hover:border-white/10 rounded-lg cursor-pointer transition-colors"
             aria-label="edit-button"
             data-testid="FaPenAlt"
             onClick={() => setIsModalOpen(true)}
           />
           <FaTrashAlt
-            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-black dark:text-[#555577] hover:bg-gray-200 dark:hover:bg-[#e24b4a]/20 hover:text-red-600 dark:hover:text-[#e24b4a] hover:border hover:border-gray-100 dark:hover:border-[#e24b4a]/30 rounded-lg cursor-pointer transition-colors"
+            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-300 hover:border hover:border-white/10 rounded-lg cursor-pointer transition-colors"
             aria-label="delete-button"
             data-testid="FaTrashAlt"
             onClick={() => handleDeleteTransaction(transaction.id!)}

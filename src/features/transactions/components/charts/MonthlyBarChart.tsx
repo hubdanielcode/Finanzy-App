@@ -8,7 +8,6 @@ import {
   BarChart,
   Bar,
 } from "recharts";
-import { useState, useEffect } from "react";
 import type { YearlyChartData } from "@/features/transactions/hooks/useYearlyChartData";
 
 interface MonthlyBarChartProps {
@@ -16,30 +15,13 @@ interface MonthlyBarChartProps {
 }
 
 const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({ data }) => {
-  const [isDark, setIsDark] = useState(
-    document.documentElement.classList.contains("dark"),
-  );
-
-  useEffect(() => {
-    const observer = new MutationObserver(() => {
-      setIsDark(document.documentElement.classList.contains("dark"));
-    });
-
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-
-    return () => observer.disconnect();
-  }, []);
-
-  const axisColor = isDark ? "#aaaacc" : "#000000";
-  const gridColor = isDark ? "#ffffff15" : "#e5e7eb";
-  const tooltipBackground = isDark ? "#1a1a2e" : "#00000060";
-  const tooltipBorder = isDark ? "#6c63ff40" : "#00000060";
-  const barStroke = isDark ? "#0f0f13" : "#000000";
-  const entradaColor = isDark ? "#1d9e75" : "#16a34a";
-  const saidaColor = isDark ? "#e24b4a" : "#dc2626";
+  const axisColor = "#cbd5e1";
+  const gridColor = "#ffffff15";
+  const tooltipBackground = "#0f172a";
+  const tooltipBorder = "#6366f180";
+  const barStroke = "#0f172a";
+  const entradaColor = "#34d399";
+  const saidaColor = "#fb7185";
 
   return (
     <ResponsiveContainer

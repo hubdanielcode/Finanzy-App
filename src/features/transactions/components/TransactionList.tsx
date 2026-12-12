@@ -3,9 +3,11 @@ import { LandscapeUniqueTransaction } from "./mobile/mobile-landscape/LandscapeU
 import { ExpenseOptions, IncomeOptions } from "../model/transactionOptions";
 import type { Transaction } from "../model/transactionTypes";
 import { Pagination } from "../../../shared/components/Pagination";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { motion } from "motion/react";
 import { useTransactionContext } from "../hooks/useTransactionContext";
 import { transactionListVariants } from "../model/variants";
+import { staggerContainer, staggerItem } from "@/shared/utils/motion";
 
 type Variant = "desktop" | "landscape";
 
@@ -22,91 +24,131 @@ const TransactionList: React.FC<TransactionListProps> = ({
 
   const { isLoading } = useTransactionContext();
 
-  /* - Funções - */
-
-  // 1. Converte a data para timestamp
-
-  const toTimestamp = (date: string) => {
-    const [year, month, day] = date.split("-").map(Number);
-    if (!year || !month || !day) return 0;
-    return new Date(year, month - 1, day).getTime();
-  };
-
-  // 2. Ordena as transações por data
-
-  const sortedTransactions = [...transactions].sort((a, b) => {
-    return toTimestamp(b.date) - toTimestamp(a.date);
-  });
-
   /* - Definições - */
 
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
-  const totalPages = Math.ceil(transactions.length / itemsPerPage);
-  const pages = Array.from({ length: totalPages }, (_, index) => index + 1);
-  const startIndex = (currentPage - 1) * itemsPerPage;
-  const endIndex = startIndex + itemsPerPage;
-  const paginatedTransactions = sortedTransactions.slice(startIndex, endIndex);
+  // 1. Ordena as transações por data (mais recentes primeiro) e pagina
+
+  const { paginatedTransactions, totalPages, pages, startIndex, endIndex } =
+    useMemo(() => {
+      const toTimestamp = (date: string) => {
+        const [year, month, day] = date.split("-").map(Number);
+        if (!year || !month || !day) return 0;
+        return new Date(year, month - 1, day).getTime();
+      };
+
+      const sorted = [...transactions].sort(
+        (a, b) => toTimestamp(b.date) - toTimestamp(a.date),
+      );
+
+      const total = Math.ceil(sorted.length / itemsPerPage);
+      const start = (currentPage - 1) * itemsPerPage;
+      const end = start + itemsPerPage;
+
+      return {
+        paginatedTransactions: sorted.slice(start, end),
+        totalPages: total,
+        pages: Array.from({ length: total }, (_, index) => index + 1),
+        startIndex: start,
+        endIndex: end,
+      };
+    }, [transactions, currentPage, itemsPerPage]);
+
+  // 2. Agrupa visualmente por dia, exibindo o cabeçalho apenas uma vez
+
+  const rows = paginatedTransactions.map((transaction, index) => ({
+    transaction,
+    showDateHeader:
+      index === 0 ||
+      paginatedTransactions[index - 1]?.date !== transaction.date,
+  }));
 
   return (
     <div className={transactionListVariants.wrapper[variant]}>
-      <div className="flex my-4">
-        <h1 className="text-2xl text-black dark:text-[#e2e2ef] font-bold mx-auto pt-3">
+      <div className="my-4 flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight text-white">
           Histórico de Transações
         </h1>
+
+        <span className="hidden shrink-0 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300 sm:inline-flex">
+          {transactions.length}{" "}
+          {transactions.length === 1 ? "transação" : "transações"}
+        </span>
       </div>
 
       {isLoading && (
-        <p className="font-semibold text-lg text-gray-700 dark:text-[#aaaacc] mx-auto pt-1">
+        <motion.p
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          className="mx-auto py-8 font-medium text-base text-slate-400"
+        >
           Carregando lista de transações...
-        </p>
+        </motion.p>
       )}
 
       {transactions.length > 0 && !isLoading && (
         <div>
-          <ul>
-            {paginatedTransactions
+          <motion.ul
+            variants={staggerContainer}
+            initial="hidden"
+            animate="visible"
+            className="flex flex-col gap-3"
+          >
+            {rows
               .filter(
-                (transaction) =>
+                ({ transaction }) =>
                   transaction.id !== null && transaction.id !== undefined,
               )
-              .map((transaction) =>
-                variant === "landscape" ? (
-                  <LandscapeUniqueTransaction
-                    key={transaction.id}
-                    transaction={transaction}
-                    ExpenseOptions={ExpenseOptions}
-                    IncomeOptions={IncomeOptions}
-                  />
-                ) : (
-                  <UniqueTransaction
-                    key={transaction.id}
-                    transaction={transaction}
-                    ExpenseOptions={ExpenseOptions}
-                    IncomeOptions={IncomeOptions}
-                  />
-                ),
-              )}
-          </ul>
+              .map(({ transaction, showDateHeader }) => (
+                <motion.li
+                  key={transaction.id}
+                  variants={staggerItem}
+                  layout
+                  className="list-none"
+                >
+                  {variant === "landscape" ? (
+                    <LandscapeUniqueTransaction
+                      transaction={transaction}
+                      ExpenseOptions={ExpenseOptions}
+                      IncomeOptions={IncomeOptions}
+                    />
+                  ) : (
+                    <UniqueTransaction
+                      transaction={transaction}
+                      ExpenseOptions={ExpenseOptions}
+                      IncomeOptions={IncomeOptions}
+                      showDateHeader={showDateHeader}
+                    />
+                  )}
+                </motion.li>
+              ))}
+          </motion.ul>
 
-          <Pagination
-            currentPage={currentPage}
-            setCurrentPage={setCurrentPage}
-            totalPages={totalPages}
-            startIndex={startIndex}
-            endIndex={endIndex}
-            pages={pages}
-            itemsPerPage={itemsPerPage}
-            setItemsPerPage={setItemsPerPage}
-          />
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              setCurrentPage={setCurrentPage}
+              totalPages={totalPages}
+              startIndex={startIndex}
+              endIndex={endIndex}
+              pages={pages}
+              itemsPerPage={itemsPerPage}
+              setItemsPerPage={setItemsPerPage}
+            />
+          )}
         </div>
       )}
 
       {!transactions.length && !isLoading && (
-        <p className="font-semibold text-lg text-gray-700 dark:text-[#aaaacc] mx-auto pt-1">
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="mx-auto py-10 font-medium text-base text-slate-400"
+        >
           Ainda não há transações na lista.
-        </p>
+        </motion.p>
       )}
     </div>
   );

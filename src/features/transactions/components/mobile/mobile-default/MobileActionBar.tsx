@@ -1,3 +1,5 @@
+"use client";
+
 import { FaPenSquare, FaPlusSquare } from "react-icons/fa";
 import {
   LogOut,
@@ -7,13 +9,16 @@ import {
   ChartColumnDecreasing,
   Landmark,
 } from "lucide-react";
-import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useContext, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useRouter } from "next/navigation";
 import { supabase } from "../../../../../../supabase/supabase";
 import { useAuthenticationContext } from "@/features/authentication/hooks/useAuthenticationContext";
 import { PluggyConnect } from "@/features/transactions/components/PluggyConnect";
+import { TransactionContext } from "@/features/transactions/context/TransactionContext";
 import { syncTransactionsFromBank } from "@/features/transactions/services/pluggyService";
 import { useThemeContext } from "@/shared/hooks/useThemeContext";
+import { dropdownPanel } from "@/shared/utils/motion";
 
 interface MobileActionBarProps {
   OpenForm: () => void;
@@ -31,6 +36,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
 
   const { name } = useAuthenticationContext();
   const { theme, toggleTheme } = useThemeContext();
+  const transactionContext = useContext(TransactionContext);
 
   /* - Estados do menu - */
 
@@ -42,7 +48,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
 
   /* - Definições - */
 
-  const navigate = useNavigate();
+  const router = useRouter();
 
   /* - Funções - */
 
@@ -50,7 +56,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
-    navigate("/");
+    router.replace("/");
   };
 
   // 2. Define qual nome vai aparecer na saudação
@@ -58,115 +64,155 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
   const formattedName = (name: string) => {
     const parts = name.trim().split(/\s+/);
 
-    if (parts.length >= 2) {
+    if (parts.length <= 2) {
       return name;
     } else {
       return `${parts[0]} ${parts[parts.length - 1]}`;
     }
   };
 
+  const menuItemClass =
+    "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10";
+
   return (
     <>
-      <div className="sm:hidden md:hidden flex flex-1 flex-col gap-4 px-4 mt-6">
+      <div className="mt-6 flex flex-1 flex-col gap-4 px-4 sm:hidden md:hidden">
         {/* - Saudação + Menu - */}
 
-        <div className="flex items-center justify-between">
-          <span className="font-bold text-black dark:text-[#e2e2ef] text-lg">
-            Olá, {formattedName(name)} !
-          </span>
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex min-w-0 flex-col">
+            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
+              Bem-vindo de volta
+            </span>
+
+            <span className="truncate text-lg font-bold text-white">
+              Olá, {formattedName(name)} !
+            </span>
+          </div>
 
           <button
-            className="flex items-center justify-center h-9 w-9 rounded-lg border border-gray-300 dark:border-white/10 bg-white dark:bg-[#1a1a2e]"
+            type="button"
+            aria-label="Abrir menu"
+            aria-expanded={isMenuOpen}
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 shadow-lg shadow-black/20 backdrop-blur-xl transition-colors hover:border-indigo-400/40 hover:text-indigo-200"
             onClick={() => setIsMenuOpen((prev) => !prev)}
           >
-            <Menu className="h-5 w-5 text-black dark:text-[#a09cff]" />
+            <Menu className="h-5 w-5" />
           </button>
         </div>
 
         {/* - Dropdown do menu - */}
 
-        {isMenuOpen && (
-          <div className="flex flex-col bg-white dark:bg-[#1a1a2e] border border-gray-300 dark:border-white/10 rounded-lg px-4 py-3">
-            <button
-              className="flex items-center gap-2 font-semibold text-black dark:text-[#e2e2ef] py-3 border-b border-gray-100 dark:border-white/10"
-              onClick={() => {
-                OpenChart();
-                setIsMenuOpen(false);
-              }}
+        <AnimatePresence>
+          {isMenuOpen && (
+            <motion.div
+              variants={dropdownPanel}
+              initial="hidden"
+              animate="visible"
+              exit="exit"
+              className="flex flex-col rounded-2xl border border-white/15 bg-slate-900/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl"
             >
-              <ChartColumnDecreasing className="h-5 w-5 text-blue-600 dark:text-[#4f9eff]" />
-              Mostrar Gráficos
-            </button>
+              <button
+                type="button"
+                className={menuItemClass}
+                onClick={() => {
+                  OpenChart();
+                  setIsMenuOpen(false);
+                }}
+              >
+                <ChartColumnDecreasing className="h-5 w-5 shrink-0 text-indigo-300" />
+                Mostrar Gráficos
+              </button>
 
-            <button
-              className="flex items-center gap-2 font-semibold text-black dark:text-[#e2e2ef] py-3 border-b border-gray-100 dark:border-white/10"
-              onClick={() => {
-                setIsWidgetOpen(true);
-                setIsMenuOpen(false);
-              }}
-            >
-              <Landmark className="h-5 w-5 text-indigo-600 dark:text-[#a09cff]" />
-              Conectar Banco
-            </button>
+              <button
+                type="button"
+                className={menuItemClass}
+                onClick={() => {
+                  setIsWidgetOpen(true);
+                  setIsMenuOpen(false);
+                }}
+              >
+                <Landmark className="h-5 w-5 shrink-0 text-violet-300" />
+                Conectar Banco
+              </button>
 
-            <button
-              className="flex items-center gap-2 font-semibold text-black dark:text-[#e2e2ef] py-3 border-b border-gray-100 dark:border-white/10"
-              onClick={toggleTheme}
-            >
-              {theme === "Dark" ? (
-                <>
-                  <Sun className="h-5 w-5 text-yellow-400" />
-                  Tema Claro
-                </>
-              ) : (
-                <>
-                  <Moon className="h-5 w-5 text-gray-400" />
-                  Tema Escuro
-                </>
-              )}
-            </button>
+              <button
+                type="button"
+                className={menuItemClass}
+                onClick={toggleTheme}
+              >
+                {theme === "Dark" ? (
+                  <>
+                    <Sun className="h-5 w-5 shrink-0 text-yellow-400" />
+                    Tema Claro
+                  </>
+                ) : (
+                  <>
+                    <Moon className="h-5 w-5 shrink-0 text-slate-400" />
+                    Tema Escuro
+                  </>
+                )}
+              </button>
 
-            <button
-              className="flex items-center gap-2 font-semibold text-black dark:text-[#e2e2ef] py-3"
-              onClick={handleLogout}
-            >
-              <LogOut className="h-5 w-5 text-red-500 dark:text-[#e24b4a]" />
-              Sair
-            </button>
-          </div>
-        )}
+              <button
+                type="button"
+                className={`${menuItemClass} text-rose-300 hover:bg-rose-500/10`}
+                onClick={handleLogout}
+              >
+                <LogOut className="h-5 w-5 shrink-0" />
+                Sair
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* - Botões de ação - */}
 
-        <button
-          className="flex items-center gap-2 flex-1 bg-white dark:bg-[#1a1a2e] border border-gray-300 dark:border-white/10 rounded-lg px-4 py-3 font-bold text-black dark:text-[#e2e2ef]"
-          onClick={() => OpenForm()}
-        >
-          <FaPlusSquare className="text-blue-600 dark:text-[#a09cff] bg-blue-200 dark:bg-[#6c63ff]/20 rounded-lg h-6 w-6" />
-          Nova Transação
-        </button>
+        <div className="grid grid-cols-2 gap-3">
+          <button
+            type="button"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-indigo-500 to-violet-600 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/40 transition-transform active:scale-[0.98]"
+            onClick={() => OpenForm()}
+          >
+            <FaPlusSquare className="h-5 w-5 shrink-0" />
+            Nova Transação
+          </button>
 
-        <button
-          className="flex items-center gap-2 flex-1 bg-white dark:bg-[#1a1a2e] border border-gray-300 dark:border-white/10 rounded-lg px-4 py-3 font-bold text-black dark:text-[#e2e2ef]"
-          onClick={() => OpenTransactionList()}
-        >
-          <FaPenSquare className="text-blue-600 dark:text-[#a09cff] bg-blue-200 dark:bg-[#6c63ff]/20 rounded-lg h-6 w-6" />
-          Exibir Transações
-        </button>
+          <button
+            type="button"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-3 text-sm font-bold text-slate-200 shadow-lg shadow-black/20 backdrop-blur-xl transition-colors hover:border-indigo-400/40 hover:text-indigo-200"
+            onClick={() => OpenTransactionList()}
+          >
+            <FaPenSquare className="h-5 w-5 shrink-0 text-indigo-300" />
+            Exibir Transações
+          </button>
+        </div>
       </div>
 
-      {isWidgetOpen && (
-        <div className="flex items-center justify-center fixed inset-0 z-50">
-          <PluggyConnect
-            onSuccess={async (accountId) => {
-              setIsWidgetOpen(false);
-              await syncTransactionsFromBank(accountId);
-            }}
-            onError={() => setIsWidgetOpen(false)}
-            onClose={() => setIsWidgetOpen(false)}
-          />
-        </div>
-      )}
+      <AnimatePresence>
+        {isWidgetOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center"
+          >
+            <PluggyConnect
+              onSuccess={async (accountId) => {
+                setIsWidgetOpen(false);
+                try {
+                  await syncTransactionsFromBank(accountId);
+                  await transactionContext?.fetchTransactions();
+                } catch (error) {
+                  console.error("Erro ao sincronizar transações:", error);
+                }
+              }}
+              onError={() => setIsWidgetOpen(false)}
+              onClose={() => setIsWidgetOpen(false)}
+            />
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 };
