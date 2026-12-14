@@ -104,7 +104,7 @@ const MobileFilter: React.FC<FilterProps> = ({
           {/* - Botão de abrir os filtros (só existe no desktop) - */}
 
           <button
-            className="hidden sm:flex items-center gap-2 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 font-semibold shadow-lg shadow-indigo-500/25 hover:slate-700 hover:via-indigo-700 hover:to-slate-700 text-white h-11 px-4 rounded-lg transition-colors"
+            className="hidden sm:flex items-center gap-2 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 font-semibold shadow-lg shadow-indigo-500/25 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 text-white h-11 px-4 rounded-lg transition-colors"
             onClick={() => setIsFilterOpen((prev) => !prev)}
           >
             <Funnel className="text-white h-8 w-8 rounded-xl p-1" />

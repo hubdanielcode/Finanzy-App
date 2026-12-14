@@ -33,7 +33,7 @@ export const CategoryPieChartFilter: React.FC<CategoryPieChartFilterProps> = ({
       ref={filterRef}
     >
       <motion.button
-        className="flex items-center gap-2 bg-indigo-600 shadow-lg shadow-indigo-500/25 hover:bg-indigo-500 text-white h-8 sm:h-11 px-2 sm:px-4 rounded-lg font-semibold transition-colors cursor-pointer dark:bg-indigo-500 dark:hover:bg-indigo-400"
+        className="flex items-center gap-2 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-md shadow-indigo-500/25 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 text-white text-sm h-8 sm:h-11 px-2 sm:px-4 rounded-xl font-semibold transition-all cursor-pointer"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
@@ -97,7 +97,7 @@ const YearFilter: React.FC<MonthlyBarChartFilterProps> = ({
       ref={filterRef}
     >
       <motion.button
-        className="flex items-center gap-2 bg-indigo-600 shadow-lg shadow-indigo-500/25 hover:bg-indigo-500 text-white h-8 sm:h-11 px-2 sm:px-4 rounded-lg font-semibold transition-colors cursor-pointer dark:bg-indigo-500 dark:hover:bg-indigo-400"
+        className="flex items-center gap-2 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-md shadow-indigo-500/25 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 text-white text-sm h-8 sm:h-11 px-2 sm:px-4 rounded-xl font-semibold transition-all cursor-pointer"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}

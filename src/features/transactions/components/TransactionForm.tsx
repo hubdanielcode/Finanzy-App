@@ -239,7 +239,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         {/* - Cabeçalho - */}
 
         <div className={`flex items-center gap-3 ${isMobile ? "pb-4" : "w-full pb-4 mb-5 border-b border-slate-100 dark:border-white/10"}`}>
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 hover:slate-700 hover:via-indigo-700 hover:to-slate-700 text-white shadow-lg shadow-indigo-500/25">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 text-white shadow-lg shadow-indigo-500/25">
             <Plus className="h-5 w-5" />
           </div>
 
@@ -376,7 +376,7 @@ const TransactionForm: React.FC<TransactionFormProps> = ({
         <motion.button
           type="submit"
           disabled={isSubmitting}
-          className="flex w-full items-center justify-center gap-2 h-12 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 font-semibold text-white rounded-xl shadow-lg shadow-indigo-500/30 hover:slate-700 hover:via-indigo-700 hover:to-slate-700 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
+          className="flex w-full items-center justify-center gap-2 h-12 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 font-semibold text-white rounded-xl shadow-lg shadow-indigo-500/30 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 transition-all duration-200 cursor-pointer disabled:cursor-not-allowed disabled:opacity-70"
           whileTap={{ scale: isSubmitting ? 1 : 0.98 }}
         >
           {isSubmitting ? (

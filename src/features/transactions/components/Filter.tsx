@@ -107,7 +107,7 @@ const Filter: React.FC<FilterProps> = ({ searchQuery, setSearchQuery, filteredTr
         </div>
 
         <motion.button
-          className="relative flex items-center gap-2 h-11 px-4 shrink-0 rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-md shadow-indigo-500/25 hover:slate-700 hover:via-indigo-700 hover:to-slate-700 text-white text-sm font-semibold transition-all cursor-pointer"
+          className="relative flex items-center gap-2 h-11 px-4 shrink-0 rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-md shadow-indigo-500/25 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 text-white text-sm font-semibold transition-all cursor-pointer"
           whileTap={{ scale: 0.97 }}
           onClick={() => setIsFilterOpen(!isFilterOpen)}
         >

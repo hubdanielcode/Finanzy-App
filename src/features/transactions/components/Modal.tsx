@@ -202,7 +202,7 @@ const Modal: React.FC<ModalProps> = ({ transaction, onClose, onSubmit, ExpenseOp
           </motion.button>
 
           <motion.button
-            className="flex items-center gap-2 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 font-semibold text-white shadow-lg shadow-indigo-500/30 hover:slate-700 hover:via-indigo-700 hover:to-slate-700 h-11 px-5 rounded-xl cursor-pointer transition-all"
+            className="flex items-center gap-2 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 font-semibold text-white shadow-lg shadow-indigo-500/30 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 h-11 px-5 rounded-xl cursor-pointer transition-all"
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.97 }}
             onClick={() => {

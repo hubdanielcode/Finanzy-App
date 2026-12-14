@@ -156,7 +156,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({ OpenForm, OpenTransac
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition-transform active:scale-[0.98]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 hover:from-slate-800 hover:via-indigo-800 hover:to-slate-800 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition-all active:scale-[0.98]"
             onClick={() => OpenForm()}
           >
             <FaPlusSquare className="h-5 w-5 shrink-0" />
