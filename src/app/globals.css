@@ -12,10 +12,34 @@
   --breakpoint-lg: 1920px;
 }
 
+/* - Variante para telefones em modo paisagem - */
+
 @custom-variant sm {
   @media (min-width: 640px) and (max-width: 1023px) and (orientation: landscape) {
     @slot;
   }
+}
+
+/* - Tokens de cor dos gráficos (claro/escuro) - */
+
+:root {
+  color-scheme: light;
+  --chart-grid: #e2e8f0;
+  --chart-axis: #64748b;
+  --chart-tooltip-bg: #ffffff;
+  --chart-tooltip-border: #cbd5e1;
+  --chart-tooltip-text: #0f172a;
+  --chart-bar-stroke: #ffffff;
+}
+
+.dark {
+  color-scheme: dark;
+  --chart-grid: rgba(255, 255, 255, 0.1);
+  --chart-axis: #94a3b8;
+  --chart-tooltip-bg: #0f172a;
+  --chart-tooltip-border: #6366f1;
+  --chart-tooltip-text: #f8fafc;
+  --chart-bar-stroke: #0f172a;
 }
 
 /* - Corrigindo o estilo do autofill do navegador - */
@@ -36,6 +60,13 @@ input:-webkit-autofill:focus {
 
 ::-webkit-calendar-picker-indicator {
   filter: none;
+}
+
+/* - Ícone do calendário nos campos escuros - */
+
+.dark ::-webkit-calendar-picker-indicator {
+  filter: invert(1);
+  opacity: 0.7;
 }
 
 /* - Scrollbar limpa e moderna - */
@@ -70,7 +101,7 @@ html,
 body {
   min-height: 100%;
   margin: 0;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: var(--font-sans);
   scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
@@ -128,29 +159,16 @@ body {
   }
 }
 
-/* - Autofill fix para os campos claros sobre o fundo escuro - */
+/* - Autofill fix para os campos escuros - */
 .dark input:-webkit-autofill,
 .dark input:-webkit-autofill:hover,
 .dark input:-webkit-autofill:focus {
-  -webkit-box-shadow: 0 0 0 1000px rgba(255, 255, 255, 0.95) inset;
-  -webkit-text-fill-color: #1e293b !important;
+  -webkit-box-shadow: 0 0 0 1000px #1e293b inset;
+  -webkit-text-fill-color: #f1f5f9 !important;
+  caret-color: #f1f5f9;
 }
 
-/* - Alternância de tema: variação sutil de brilho sobre o visual glass - */
-
-body::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  pointer-events: none;
-  background-color: transparent;
-  transition: background-color 300ms ease;
-}
-
-html:not(.dark) body::after {
-  background-color: rgba(255, 255, 255, 0.045);
-}
+/* - Alternância de tema: brilho sutil sobre o visual glass - */
 
 /* - Subtle shimmer for skeletons - */
 @keyframes shimmer {

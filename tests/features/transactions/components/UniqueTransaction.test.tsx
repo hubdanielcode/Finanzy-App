@@ -178,7 +178,7 @@ test("should render the amount text in green", () => {
 
   const amount = screen.getByText(/3\.000,00/);
 
-  expect(amount).toHaveClass("text-emerald-400");
+  expect(amount).toHaveClass("text-emerald-600");
 });
 
 test("should render the amount text in red", () => {
@@ -186,7 +186,7 @@ test("should render the amount text in red", () => {
 
   const amount = screen.getByText(/800,00/);
 
-  expect(amount).toHaveClass("text-rose-400");
+  expect(amount).toHaveClass("text-rose-600");
 });
 
 /* - Testando o label de tipo - */
@@ -202,10 +202,10 @@ test("should render the text 'Entrada' in green", () => {
 
   const badge = screen.getByText("Entrada");
 
-  expect(badge).toHaveClass("text-emerald-300");
-  expect(badge).toHaveClass("border-emerald-400/40");
-  expect(badge).toHaveClass("bg-emerald-500/15");
-  expect(badge).toHaveClass("hover:bg-emerald-500/25");
+  expect(badge).toHaveClass("text-emerald-700");
+  expect(badge).toHaveClass("border-emerald-200");
+  expect(badge).toHaveClass("bg-emerald-50");
+  expect(badge).toHaveClass("hover:bg-emerald-100");
 });
 
 test("should render a paragraph with the text 'Saída'", () => {
@@ -219,10 +219,10 @@ test("should render the text 'Saída' in red", () => {
 
   const badge = screen.getByText("Saída");
 
-  expect(badge).toHaveClass("text-rose-300");
-  expect(badge).toHaveClass("border-rose-400/40");
-  expect(badge).toHaveClass("bg-rose-500/15");
-  expect(badge).toHaveClass("hover:bg-rose-500/25");
+  expect(badge).toHaveClass("text-rose-700");
+  expect(badge).toHaveClass("border-rose-200");
+  expect(badge).toHaveClass("bg-rose-50");
+  expect(badge).toHaveClass("hover:bg-rose-100");
 });
 
 /* - Testando o botão de editar - */
@@ -238,8 +238,8 @@ test("should render edit button with a pen icon", () => {
 
   const editButtonIcon = screen.getByTestId("FaPenAlt");
 
-  expect(editButtonIcon).toHaveClass("hover:bg-white/10");
-  expect(editButtonIcon).toHaveClass("hover:text-indigo-300");
+  expect(editButtonIcon).toHaveClass("hover:bg-slate-100");
+  expect(editButtonIcon).toHaveClass("hover:text-indigo-600");
 });
 
 test("should open modal when button is clicked", async () => {
@@ -288,8 +288,8 @@ test("should render delete button with a trash icon", () => {
 
   const deleteButtonIcon = screen.getByTestId("FaTrashAlt");
 
-  expect(deleteButtonIcon).toHaveClass("hover:bg-white/10");
-  expect(deleteButtonIcon).toHaveClass("hover:text-rose-300");
+  expect(deleteButtonIcon).toHaveClass("hover:bg-slate-100");
+  expect(deleteButtonIcon).toHaveClass("hover:text-rose-600");
 });
 
 test("should call handleDeleteTransaction with correct id", async () => {

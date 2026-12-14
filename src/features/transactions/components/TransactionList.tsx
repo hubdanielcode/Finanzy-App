@@ -68,11 +68,11 @@ const TransactionList: React.FC<TransactionListProps> = ({
   return (
     <div className={transactionListVariants.wrapper[variant]}>
       <div className="my-4 flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold tracking-tight text-white">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Histórico de Transações
         </h1>
 
-        <span className="hidden shrink-0 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-slate-300 sm:inline-flex">
+        <span className="hidden shrink-0 rounded-full border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-1 text-xs font-semibold text-slate-600 dark:text-slate-300 sm:inline-flex">
           {transactions.length}{" "}
           {transactions.length === 1 ? "transação" : "transações"}
         </span>
@@ -82,7 +82,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          className="mx-auto py-8 font-medium text-base text-slate-400"
+          className="mx-auto py-8 font-medium text-base text-slate-500 dark:text-slate-400"
         >
           Carregando lista de transações...
         </motion.p>
@@ -145,7 +145,7 @@ const TransactionList: React.FC<TransactionListProps> = ({
         <motion.p
           initial={{ opacity: 0, y: 8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="mx-auto py-10 font-medium text-base text-slate-400"
+          className="mx-auto py-10 font-medium text-base text-slate-500 dark:text-slate-400"
         >
           Ainda não há transações na lista.
         </motion.p>

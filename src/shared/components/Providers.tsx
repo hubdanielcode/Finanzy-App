@@ -16,7 +16,7 @@ const Providers = ({ children }: { children: ReactNode }) => {
           <MobileProvider>
             <ThemeProvider>
               <ToastProvider>
-                <div className="bg-slate-950 min-h-screen w-full flex flex-col select-none scroll-smooth transition-colors duration-300">
+                <div className="bg-[#F5F5F5] dark:bg-slate-950 min-h-screen w-full flex flex-col select-none scroll-smooth transition-colors duration-300">
                   {children}
                 </div>
               </ToastProvider>

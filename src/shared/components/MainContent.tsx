@@ -17,9 +17,7 @@ export interface MainContentProps {
   isMobileFormOpen: boolean;
   setIsMobileFormOpen: (isMobileFormOpen: boolean) => void;
   isMobileTransactionListOpen: boolean;
-  setIsMobileTransactionListOpen: (
-    isMobileTransactionListOpen: boolean,
-  ) => void;
+  setIsMobileTransactionListOpen: (isMobileTransactionListOpen: boolean) => void;
   isMobileChartOpen: boolean;
   setIsMobileChartOpen: (isMobileChartOpen: boolean) => void;
 }
@@ -29,13 +27,8 @@ const MainContent = () => {
 
   const { isMobile, isLandscape } = useMobileContext();
   const { setIsWidgetOpen, transactions } = useTransactionContext();
-  const {
-    isMobileFormOpen,
-    setIsMobileFormOpen,
-    isMobileTransactionListOpen,
-    setIsMobileTransactionListOpen,
-    setIsMobileChartOpen,
-  } = useMobileContext();
+  const { isMobileFormOpen, setIsMobileFormOpen, isMobileTransactionListOpen, setIsMobileTransactionListOpen, setIsMobileChartOpen } =
+    useMobileContext();
 
   /* - Estados de transação - */
 
@@ -75,9 +68,7 @@ const MainContent = () => {
     let result = [...transactions];
 
     if (searchQuery.trim()) {
-      result = result.filter((transaction) =>
-        transaction.title.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
+      result = result.filter((transaction) => transaction.title.toLowerCase().includes(searchQuery.toLowerCase()));
     }
 
     if (type) {
@@ -87,15 +78,11 @@ const MainContent = () => {
     if (period) {
       /* - Deriva o período da data a cada render para nunca ficar obsoleto - */
 
-      result = result.filter(
-        (transaction) => calculatePeriod(transaction.date) === period,
-      );
+      result = result.filter((transaction) => calculatePeriod(transaction.date) === period);
     }
 
     if (category) {
-      result = result.filter(
-        (transaction) => transaction.category === category,
-      );
+      result = result.filter((transaction) => transaction.category === category);
     }
 
     return result;
@@ -105,16 +92,28 @@ const MainContent = () => {
 
   useEffect(() => {
     const shouldBlockScroll = isMobileFormOpen || isMobileTransactionListOpen;
-    document.body.style.overflow = shouldBlockScroll ? "hidden" : "auto";
+
+    /* - Remove a propriedade (em vez de "auto") para não quebrar o sticky - */
+
+    if (shouldBlockScroll) {
+      document.body.style.overflow = "hidden";
+    } else {
+      document.body.style.removeProperty("overflow");
+    }
 
     return () => {
-      document.body.style.overflow = "auto";
+      document.body.style.removeProperty("overflow");
     };
   }, [isMobileFormOpen, isMobileTransactionListOpen]);
 
   return (
-    <div className="w-full flex flex-1 flex-col bg-transparent transition-colors duration-300">
-      <main className="flex-1 w-full">
+    <div className="w-full flex flex-1 flex-col bg-[#F5F5F5] dark:bg-slate-950 transition-colors duration-300">
+      <main className="relative isolate flex-1 w-full bg-[#F5F5F5] dark:bg-slate-950">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-96 bg-linear-to-b from-indigo-100/80 via-indigo-50/40 to-transparent dark:from-indigo-500/10 dark:via-indigo-500/5"
+        />
+
         {isMobile && (
           <MobileActionBar
             OpenForm={() => setIsMobileFormOpen(true)}

@@ -2,10 +2,7 @@ import { Funnel, X, Search, ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import type { Transaction } from "../model/transactionTypes";
 import { IncomeOptions, ExpenseOptions } from "../model/transactionOptions";
-import {
-  TransactionTypeOptions,
-  PeriodOptions,
-} from "../model/transactionOptions";
+import { TransactionTypeOptions, PeriodOptions } from "../model/transactionOptions";
 import { AnimatePresence, motion } from "motion/react";
 import { dropdownPanel } from "@/shared/utils/motion";
 
@@ -22,20 +19,11 @@ interface FilterProps {
 }
 
 const selectClass =
-  "w-full bg-white/95 h-11 border border-white/20 rounded-xl px-3.5 pr-9 cursor-pointer text-sm font-medium text-slate-800 placeholder:text-slate-400 outline-none transition-all duration-200 hover:border-white/40 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-400/50";
+  "w-full bg-slate-50 dark:bg-slate-800 h-11 border border-slate-200 dark:border-white/10 rounded-xl px-3.5 pr-9 cursor-pointer text-sm font-medium text-slate-800 dark:text-slate-200 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-600 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20";
 
-const itemClass =
-  "px-3 py-2 text-sm font-medium cursor-pointer transition-colors text-slate-300 hover:bg-white/10 hover:text-indigo-300";
+const itemClass = "px-3 py-2 text-sm font-medium cursor-pointer transition-colors text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-white/10 hover:text-indigo-700 dark:hover:text-indigo-300";
 
-const Filter: React.FC<FilterProps> = ({
-  searchQuery,
-  setSearchQuery,
-  filteredTransactions,
-  type,
-  setType,
-  setPeriod,
-  setCategory,
-}) => {
+const Filter: React.FC<FilterProps> = ({ searchQuery, setSearchQuery, filteredTransactions, type, setType, setPeriod, setCategory }) => {
   /* - Estados de categoria - */
 
   const [isCategoryOpen, setIsCategoryOpen] = useState<boolean>(false);
@@ -59,9 +47,7 @@ const Filter: React.FC<FilterProps> = ({
 
   const filterRef = useRef<HTMLDivElement | null>(null);
 
-  const activeFilters = [selectedPeriod, selectedType, selectedCategory].filter(
-    Boolean,
-  ).length;
+  const activeFilters = [selectedPeriod, selectedType, selectedCategory].filter(Boolean).length;
 
   /* - Funções - */
 
@@ -81,10 +67,7 @@ const Filter: React.FC<FilterProps> = ({
 
   useEffect(() => {
     const handleClickAnywhere = (event: MouseEvent) => {
-      if (
-        filterRef.current &&
-        !filterRef.current.contains(event.target as Node)
-      ) {
+      if (filterRef.current && !filterRef.current.contains(event.target as Node)) {
         setIsCategoryOpen(false);
         setIsPeriodOpen(false);
         setIsTypeOpen(false);
@@ -96,15 +79,15 @@ const Filter: React.FC<FilterProps> = ({
   }, [isCategoryOpen, isPeriodOpen, isTypeOpen]);
 
   return (
-    <div className="mt-8 mb-2 w-full rounded-2xl border border-white/15 bg-white/8 backdrop-blur-2xl text-base shadow-2xl shadow-black/30 transition-colors">
+    <div className="mt-8 mb-2 w-full rounded-2xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-slate-900 text-base shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] transition-colors">
       {/* - Searchbar - */}
 
       <div className="flex items-center gap-2.5 p-4">
-        <div className="flex items-center h-11 w-full rounded-xl border border-white/20 bg-white/95 px-3.5 text-base transition-all duration-200 focus-within:border-indigo-400 focus-within:ring-2 focus-within:ring-indigo-400/50">
-          <Search className="h-4 w-4 shrink-0 text-slate-500" />
+        <div className="flex items-center h-11 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-slate-800 px-3.5 text-base transition-all duration-200 focus-within:border-indigo-500 focus-within:bg-white dark:focus-within:bg-slate-800 focus-within:ring-2 focus-within:ring-indigo-500/20">
+          <Search className="h-4 w-4 shrink-0 text-slate-500 dark:text-slate-400" />
 
           <input
-            className="ml-2.5 w-full bg-transparent outline-none text-sm font-medium text-slate-800 placeholder:text-slate-400"
+            className="ml-2.5 w-full bg-transparent outline-none text-sm font-medium text-slate-800 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             type="text"
             placeholder="Buscar transação por título..."
             value={searchQuery}
@@ -116,7 +99,7 @@ const Filter: React.FC<FilterProps> = ({
               type="button"
               aria-label="Limpar busca"
               onClick={() => setSearchQuery("")}
-              className="shrink-0 rounded-lg p-1 text-slate-500 hover:text-slate-800 transition-colors cursor-pointer"
+              className="shrink-0 rounded-lg p-1 text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-slate-100 transition-colors cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
@@ -124,7 +107,7 @@ const Filter: React.FC<FilterProps> = ({
         </div>
 
         <motion.button
-          className="relative flex items-center gap-2 h-11 px-4 shrink-0 rounded-xl bg-linear-to-r from-indigo-500 to-violet-600 shadow-md shadow-indigo-950/40 hover:from-indigo-400 hover:to-violet-500 text-white text-sm font-semibold transition-all cursor-pointer"
+          className="relative flex items-center gap-2 h-11 px-4 shrink-0 rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 shadow-md shadow-indigo-500/25 hover:slate-700 hover:via-indigo-700 hover:to-slate-700 text-white text-sm font-semibold transition-all cursor-pointer"
           whileTap={{ scale: 0.97 }}
           onClick={() => setIsFilterOpen(!isFilterOpen)}
         >
@@ -132,9 +115,7 @@ const Filter: React.FC<FilterProps> = ({
           <span className="hidden sm:inline">Filtros</span>
 
           {activeFilters > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1 text-[11px] font-bold">
-              {activeFilters}
-            </span>
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/25 px-1 text-[11px] font-bold">{activeFilters}</span>
           )}
         </motion.button>
       </div>
@@ -154,9 +135,7 @@ const Filter: React.FC<FilterProps> = ({
             {/* - Período - */}
 
             <div className="relative">
-              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                Período
-              </label>
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Período</label>
 
               <div className="relative">
                 <input
@@ -179,7 +158,7 @@ const Filter: React.FC<FilterProps> = ({
               </div>
 
               {isPeriodOpen && (
-                <ul className="absolute z-20 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 no-scrollbar">
+                <ul className="absolute z-20 mt-2 max-h-60 w-full overflow-y-auto rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/40 no-scrollbar">
                   {PeriodOptions.map((option) => (
                     <li
                       className={itemClass}
@@ -200,9 +179,7 @@ const Filter: React.FC<FilterProps> = ({
             {/* - Tipo - */}
 
             <div className="relative">
-              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                Tipo
-              </label>
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Tipo</label>
 
               <div className="relative">
                 <input
@@ -225,7 +202,7 @@ const Filter: React.FC<FilterProps> = ({
               </div>
 
               {isTypeOpen && (
-                <ul className="absolute z-20 mt-2 w-full rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50">
+                <ul className="absolute z-20 mt-2 w-full rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/40">
                   {TransactionTypeOptions.map((option) => (
                     <li
                       className={itemClass}
@@ -248,9 +225,7 @@ const Filter: React.FC<FilterProps> = ({
             {/* - Categoria - */}
 
             <div className="relative">
-              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-300">
-                Categoria
-              </label>
+              <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Categoria</label>
 
               <div className="relative">
                 <input
@@ -273,12 +248,10 @@ const Filter: React.FC<FilterProps> = ({
               </div>
 
               {isCategoryOpen && (
-                <ul className="absolute z-20 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-1.5 shadow-2xl shadow-black/50 no-scrollbar">
+                <ul className="absolute z-20 mt-2 max-h-72 w-full overflow-y-auto rounded-xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-1.5 shadow-xl shadow-slate-900/10 dark:shadow-black/40 no-scrollbar">
                   {type !== "Saída" && (
                     <>
-                      <li className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-emerald-400">
-                        Entrada
-                      </li>
+                      <li className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-emerald-600">Entrada</li>
                       {IncomeOptions.map((option) => (
                         <li
                           key={option}
@@ -299,9 +272,7 @@ const Filter: React.FC<FilterProps> = ({
 
                   {type !== "Entrada" && (
                     <>
-                      <li className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-rose-400">
-                        Saída
-                      </li>
+                      <li className="px-3 pb-1 pt-2 text-[11px] font-bold uppercase tracking-wider text-rose-600">Saída</li>
                       {ExpenseOptions.map((option) => (
                         <li
                           key={option}
@@ -330,7 +301,7 @@ const Filter: React.FC<FilterProps> = ({
 
       <div className="flex items-center justify-between gap-4 px-4 py-3.5">
         <motion.button
-          className="flex items-center gap-1.5 text-sm font-semibold text-slate-400 hover:text-white cursor-pointer transition-colors disabled:opacity-40"
+          className="flex items-center gap-1.5 text-sm font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100 cursor-pointer transition-colors disabled:opacity-40"
           whileTap={{ scale: 0.97 }}
           onClick={handleClearFilters}
         >
@@ -338,13 +309,9 @@ const Filter: React.FC<FilterProps> = ({
           Limpar Filtros
         </motion.button>
 
-        <p className="text-sm font-medium text-slate-400">
-          <span className="mr-1.5 font-bold text-indigo-300">
-            {filteredTransactions.length}
-          </span>
-          {filteredTransactions.length === 1
-            ? "Transação Encontrada"
-            : "Transações Encontradas"}
+        <p className="text-sm font-medium text-slate-500 dark:text-slate-400">
+          <span className="mr-1.5 font-bold text-indigo-600 dark:text-indigo-400">{filteredTransactions.length}</span>
+          {filteredTransactions.length === 1 ? "Transação Encontrada" : "Transações Encontradas"}
         </p>
       </div>
     </div>

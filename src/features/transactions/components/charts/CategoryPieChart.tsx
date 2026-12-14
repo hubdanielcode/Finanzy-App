@@ -42,9 +42,9 @@ const CategoryColors: Record<string, string> = {
 };
 
 const CategoryPieChart: React.FC<CategoryPieChartProps> = ({ data }) => {
-  const tooltipBackground = "#0f172a";
-  const tooltipBorder = "#6366f180";
-  const pieStroke = "#0f172a";
+  const tooltipBackground = "var(--chart-tooltip-bg)";
+  const tooltipBorder = "var(--chart-tooltip-border)";
+  const pieStroke = "var(--chart-bar-stroke)";
 
   return (
     <ResponsiveContainer
@@ -56,7 +56,7 @@ const CategoryPieChart: React.FC<CategoryPieChartProps> = ({ data }) => {
           cursor={false}
           contentStyle={{
             backgroundColor: tooltipBackground,
-            color: "#ffffff",
+            color: "var(--chart-tooltip-text)",
             borderColor: tooltipBorder,
             fontWeight: 600,
             borderRadius: 10,
@@ -65,7 +65,6 @@ const CategoryPieChart: React.FC<CategoryPieChartProps> = ({ data }) => {
             justifyContent: "center",
             alignItems: "center",
             fontSize: 16,
-            textShadow: "1px 1px 2px black",
             padding: "4px 8px",
           }}
         />

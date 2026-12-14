@@ -71,7 +71,7 @@ const MobileTransactionList: React.FC<TransactionListProps> = ({
   const paginatedTransactions = sortedTransactions.slice(startIndex, endIndex);
 
   return (
-    <div className="fixed inset-0 z-1 sm:hidden bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100 overflow-y-auto">
+    <div className="fixed inset-0 z-1 sm:hidden bg-[#F5F5F5] dark:bg-slate-950 text-slate-900 dark:text-slate-100 overflow-y-auto">
       <MobileFilter
         searchQuery={searchQuery}
         setSearchQuery={setSearchQuery}
@@ -88,13 +88,13 @@ const MobileTransactionList: React.FC<TransactionListProps> = ({
 
       <div className="flex flex-col sm:hidden pl-8 bg-transparent min-h-screen">
         <div className="flex sm:my-4 pb-2">
-          <h1 className="text-xl sm:text-2xl text-white font-bold mx-auto pt-3">
+          <h1 className="text-xl sm:text-2xl text-slate-900 dark:text-slate-100 font-bold mx-auto pt-3">
             Histórico de Transações
           </h1>
         </div>
 
         {isLoading && (
-          <p className="font-semibold text-md text-slate-400 mx-auto pt-1">
+          <p className="font-semibold text-md text-slate-500 dark:text-slate-400 mx-auto pt-1">
             Carregando lista de transações...
           </p>
         )}
@@ -126,7 +126,7 @@ const MobileTransactionList: React.FC<TransactionListProps> = ({
         )}
 
         {!transactions.length && !isLoading && (
-          <p className="font-semibold text-md text-slate-400 mx-auto pt-1">
+          <p className="font-semibold text-md text-slate-500 dark:text-slate-400 mx-auto pt-1">
             Ainda não há transações na lista.
           </p>
         )}

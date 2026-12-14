@@ -58,8 +58,8 @@ const ChartsSection = () => {
   const router = useRouter();
 
   const wrapperClass = isChartsPage
-    ? "min-h-screen bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100 transition-colors duration-300"
-    : `fixed inset-0 z-40 sm:hidden overflow-y-auto bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 text-slate-100 ${
+    ? "min-h-screen bg-[#F5F5F5] dark:bg-slate-950 text-slate-900 dark:text-slate-100 transition-colors duration-300"
+    : `fixed inset-0 z-40 sm:hidden overflow-y-auto bg-[#F5F5F5] dark:bg-slate-950 text-slate-900 dark:text-slate-100 ${
         isMobileChartOpen ? "block" : "hidden"
       }`;
 
@@ -89,15 +89,15 @@ const ChartsSection = () => {
     <div className={wrapperClass}>
       {/* - Header - */}
 
-      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 sm:px-8 py-4 w-full bg-slate-950/80 backdrop-blur-xl border-b border-white/10 shadow-lg shadow-black/20">
-        <ChartColumnDecreasing className="bg-white/10 border border-white/20 text-indigo-300 h-10 w-10 rounded-xl p-2 shrink-0" />
+      <div className="sticky top-0 z-10 flex items-center gap-3 px-4 sm:px-8 py-4 w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 shadow-[0_10px_30px_-24px_rgba(15,23,42,0.45)]">
+        <ChartColumnDecreasing className="bg-linear-to-br from-blue-600 via-indigo-600 to-violet-600 text-white h-10 w-10 rounded-xl p-2 shrink-0 shadow-lg shadow-indigo-500/25" />
 
-        <h1 className="font-bold text-lg sm:text-2xl tracking-tight text-white truncate">
+        <h1 className="font-bold text-lg sm:text-2xl tracking-tight text-slate-900 dark:text-slate-100 truncate">
           Resumo Mensal
         </h1>
 
         <motion.button
-          className="ml-auto bg-white/15 hover:bg-white/25 border border-white/20 h-10 w-10 rounded-xl flex items-center justify-center text-white cursor-pointer shrink-0 transition-colors"
+          className="ml-auto bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-200 dark:border-white/10 h-10 w-10 rounded-xl flex items-center justify-center text-slate-600 dark:text-slate-300 cursor-pointer shrink-0 transition-colors"
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           type="button"
@@ -120,13 +120,13 @@ const ChartsSection = () => {
 
         <motion.div
           variants={staggerItem}
-          className="bg-white/8 backdrop-blur-2xl rounded-2xl p-5 sm:p-6 border border-white/15 shadow-2xl shadow-black/20 hover:bg-white/12 transition-colors"
+          className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/10 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] hover:border-indigo-200 dark:hover:border-indigo-500/40 transition-colors"
         >
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10 gap-2">
-            <p className="text-slate-200 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight whitespace-nowrap">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-white/10 gap-2">
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight whitespace-nowrap">
               Entradas e Saídas por Mês
               {year && (
-                <span className="ml-2 text-xs font-semibold normal-case text-indigo-300">
+                <span className="ml-2 text-xs font-semibold normal-case text-indigo-600 dark:text-indigo-300">
                   {year}
                 </span>
               )}
@@ -148,13 +148,13 @@ const ChartsSection = () => {
 
         <motion.div
           variants={staggerItem}
-          className="bg-white/8 backdrop-blur-2xl rounded-2xl p-5 sm:p-6 border border-white/15 shadow-2xl shadow-black/20 hover:bg-white/12 transition-colors"
+          className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/10 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] hover:border-indigo-200 dark:hover:border-indigo-500/40 transition-colors"
         >
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10 gap-2">
-            <p className="text-slate-200 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-white/10 gap-2">
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight">
               Saldo por mês
               {lineYear && (
-                <span className="ml-2 text-xs font-semibold normal-case text-indigo-300">
+                <span className="ml-2 text-xs font-semibold normal-case text-indigo-600 dark:text-indigo-300">
                   {lineYear}
                 </span>
               )}
@@ -185,13 +185,13 @@ const ChartsSection = () => {
 
         <motion.div
           variants={staggerItem}
-          className="bg-white/8 backdrop-blur-2xl rounded-2xl p-5 sm:p-6 border border-white/15 shadow-2xl shadow-black/20 hover:bg-white/12 transition-colors"
+          className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/10 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] hover:border-indigo-200 dark:hover:border-indigo-500/40 transition-colors"
         >
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10 gap-2">
-            <p className="text-slate-200 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-white/10 gap-2">
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight">
               Categorias de Saída
               {expensePeriod && (
-                <span className="ml-2 text-xs font-semibold normal-case text-indigo-300">
+                <span className="ml-2 text-xs font-semibold normal-case text-indigo-600 dark:text-indigo-300">
                   {expensePeriod}
                 </span>
               )}
@@ -212,13 +212,13 @@ const ChartsSection = () => {
 
         <motion.div
           variants={staggerItem}
-          className="bg-white/8 backdrop-blur-2xl rounded-2xl p-5 sm:p-6 border border-white/15 shadow-2xl shadow-black/20 hover:bg-white/12 transition-colors"
+          className="bg-white dark:bg-slate-900 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-white/10 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] hover:border-indigo-200 dark:hover:border-indigo-500/40 transition-colors"
         >
-          <div className="flex items-center justify-between mb-4 pb-3 border-b border-white/10 gap-2">
-            <p className="text-slate-200 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight">
+          <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100 dark:border-white/10 gap-2">
+            <p className="text-slate-500 dark:text-slate-400 text-xs sm:text-sm font-bold uppercase tracking-wider leading-tight">
               Categorias de Entrada
               {incomePeriod && (
-                <span className="ml-2 text-xs font-semibold normal-case text-indigo-300">
+                <span className="ml-2 text-xs font-semibold normal-case text-indigo-600 dark:text-indigo-300">
                   {incomePeriod}
                 </span>
               )}

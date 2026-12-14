@@ -14,7 +14,7 @@ import { useMobileContext } from "@/features/transactions/hooks/useMobileContext
 import { useThemeContext } from "../hooks/useThemeContext";
 
 const menuItemClass =
-  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-200 hover:bg-white/10 transition-colors cursor-pointer";
+  "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer";
 
 const Header: React.FC = () => {
   /* - Puxando do context - */
@@ -64,10 +64,10 @@ const Header: React.FC = () => {
   };
 
   return (
-    <header className="relative w-full bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 border-b border-white/10 shadow-lg shadow-indigo-950/15 transition-colors duration-30">
+    <header className="relative w-full bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 border-b border-white/10 shadow-xl shadow-indigo-900/20 transition-colors duration-30">
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-indigo-600/25 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-violet-600/20 blur-3xl" />
+        <div className="pointer-events-none absolute -top-32 -left-32 h-96 w-96 rounded-full bg-white/10 blur-3xl" />
+        <div className="pointer-events-none absolute -bottom-32 -right-32 h-96 w-96 rounded-full bg-blue-300/25 blur-3xl" />
       </div>
 
       <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
@@ -111,7 +111,7 @@ const Header: React.FC = () => {
 
             {/* - Nome + Menu (desktop) - */}
 
-            <div className="relative hidden sm:block">
+            <div className="relative hidden min-[640px]:block">
               <button
                 type="button"
                 onClick={() => setIsMenuOpen((prev) => !prev)}
@@ -139,14 +139,14 @@ const Header: React.FC = () => {
                     />
 
                     <motion.div
-                      className="absolute right-0 top-full z-50 mt-2 w-60 origin-top-right rounded-2xl border border-white/15 bg-slate-900/95 backdrop-blur-xl p-2 shadow-2xl shadow-black/50"
+                      className="absolute right-0 top-full z-50 mt-2 w-60 origin-top-right rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-2 shadow-2xl shadow-slate-900/15 dark:shadow-black/50"
                       initial={{ opacity: 0, y: -8, scale: 0.96 }}
                       animate={{ opacity: 1, y: 0, scale: 1 }}
                       exit={{ opacity: 0, y: -8, scale: 0.96 }}
                       transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
                     >
                       <div className="px-3 pb-2 pt-1 md:hidden">
-                        <p className="text-sm font-semibold text-slate-100">Olá, {formattedName(name)}</p>
+                        <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">Olá, {formattedName(name)}</p>
                       </div>
 
                       <button
@@ -156,7 +156,7 @@ const Header: React.FC = () => {
                           setIsMenuOpen(false);
                         }}
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-violet-300">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-300">
                           <Landmark className="h-4 w-4" />
                         </span>
                         Conectar Banco
@@ -169,7 +169,7 @@ const Header: React.FC = () => {
                           setIsMenuOpen(false);
                         }}
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-indigo-300">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-300">
                           <ChartColumnDecreasing className="h-4 w-4" />
                         </span>
                         Gráficos
@@ -179,19 +179,19 @@ const Header: React.FC = () => {
                         className={menuItemClass}
                         onClick={toggleTheme}
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-amber-300">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 dark:bg-amber-500/15 text-amber-600 dark:text-amber-300">
                           {theme === "Dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
                         </span>
                         {theme === "Dark" ? "Tema Claro" : "Tema Escuro"}
                       </button>
 
-                      <div className="my-1.5 h-px bg-white/10" />
+                      <div className="my-1.5 h-px bg-slate-100 dark:bg-white/10" />
 
                       <button
-                        className={`${menuItemClass} text-rose-300 hover:bg-rose-500/10`}
+                        className={`${menuItemClass} text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10`}
                         onClick={handleLogout}
                       >
-                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-500/15 text-rose-300">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-rose-50 dark:bg-rose-500/15 text-rose-600 dark:text-rose-300">
                           <LogOut className="h-4 w-4" />
                         </span>
                         Sair

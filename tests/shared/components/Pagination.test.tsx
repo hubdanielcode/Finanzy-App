@@ -112,7 +112,10 @@ test("should highlight the current page button", () => {
 
   const currentPageButton = screen.getByRole("button", { name: "3" });
 
-  expect(currentPageButton).toHaveClass("from-blue-600");
+  /* - O gradiente é um detalhe visual ajustável; o destaque é o texto branco - */
+
+  expect(currentPageButton).toHaveClass("text-white");
+  expect(currentPageButton).not.toHaveClass("text-slate-600");
 });
 
 /* - Testando a abertura do dropdown de itens por página - */

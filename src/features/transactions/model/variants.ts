@@ -1,15 +1,14 @@
 const transactionFormVariants = {
   wrapper: {
-    desktop: "block w-full xl:w-[360px] shrink-0",
-    landscape: "block max-w-90",
-    mobile:
-      "fixed inset-0 z-30 bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900",
+    desktop: "block w-full xl:w-[360px] shrink-0 self-stretch",
+    landscape: "block max-w-90 self-stretch",
+    mobile: "fixed inset-0 z-30 bg-[#F5F5F5] dark:bg-slate-950",
   },
   form: {
     desktop:
-      "bg-white/8 backdrop-blur-2xl border border-white/15 shadow-2xl shadow-black/30 rounded-2xl text-white mt-8 mb-7 py-5 w-full px-6 sticky top-6 transition-colors",
+      "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] rounded-2xl text-slate-900 dark:text-slate-100 mt-8 mb-7 py-5 w-full px-6 sticky top-6 transition-colors",
     landscape:
-      "bg-white/8 backdrop-blur-2xl border border-white/15 shadow-2xl shadow-black/30 rounded-2xl text-white mt-8 mb-7 py-5 w-full px-6 sticky top-6 transition-colors",
+      "bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 shadow-[0_18px_45px_-24px_rgba(15,23,42,0.35)] rounded-2xl text-slate-900 dark:text-slate-100 mt-8 mb-7 py-5 w-full px-6 sticky top-6 transition-colors",
     mobile: "flex flex-col gap-4 h-full overflow-y-auto px-4 py-6 w-full",
   },
   fieldWrapper: {
@@ -19,11 +18,11 @@ const transactionFormVariants = {
   },
   label: {
     desktop:
-      "text-slate-300 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
+      "text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
     landscape:
-      "text-slate-300 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
+      "text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
     mobile:
-      "text-slate-300 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
+      "text-slate-500 dark:text-slate-400 text-[11px] uppercase tracking-wider font-semibold mb-2 block",
   },
 } as const;
 

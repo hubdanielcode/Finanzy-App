@@ -1,14 +1,7 @@
 "use client";
 
 import { FaPenSquare, FaPlusSquare } from "react-icons/fa";
-import {
-  LogOut,
-  Sun,
-  Moon,
-  Menu,
-  ChartColumnDecreasing,
-  Landmark,
-} from "lucide-react";
+import { LogOut, Sun, Moon, Menu, ChartColumnDecreasing, Landmark } from "lucide-react";
 import { useContext, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { useRouter } from "next/navigation";
@@ -27,11 +20,7 @@ interface MobileActionBarProps {
   onConnectBank?: () => void;
 }
 
-const MobileActionBar: React.FC<MobileActionBarProps> = ({
-  OpenForm,
-  OpenTransactionList,
-  OpenChart,
-}) => {
+const MobileActionBar: React.FC<MobileActionBarProps> = ({ OpenForm, OpenTransactionList, OpenChart }) => {
   /* - Puxando do context - */
 
   const { name } = useAuthenticationContext();
@@ -72,7 +61,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
   };
 
   const menuItemClass =
-    "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-200 transition-colors hover:bg-white/10";
+    "flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200 transition-colors hover:bg-slate-100 dark:hover:bg-white/10";
 
   return (
     <>
@@ -81,20 +70,16 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
 
         <div className="flex items-center justify-between gap-3">
           <div className="flex min-w-0 flex-col">
-            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-400">
-              Bem-vindo de volta
-            </span>
+            <span className="text-[11px] font-medium uppercase tracking-wider text-slate-500 dark:text-slate-400">Bem-vindo de volta</span>
 
-            <span className="truncate text-lg font-bold text-white">
-              Olá, {formattedName(name)} !
-            </span>
+            <span className="truncate text-lg font-bold text-slate-900 dark:text-slate-100">Olá, {formattedName(name)} !</span>
           </div>
 
           <button
             type="button"
             aria-label="Abrir menu"
             aria-expanded={isMenuOpen}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/15 bg-white/10 text-slate-200 shadow-lg shadow-black/20 backdrop-blur-xl transition-colors hover:border-indigo-400/40 hover:text-indigo-200"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 shadow-sm transition-colors hover:border-indigo-400/60 hover:text-indigo-600 dark:hover:text-indigo-300"
             onClick={() => setIsMenuOpen((prev) => !prev)}
           >
             <Menu className="h-5 w-5" />
@@ -110,7 +95,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
               initial="hidden"
               animate="visible"
               exit="exit"
-              className="flex flex-col rounded-2xl border border-white/15 bg-slate-900/95 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl"
+              className="flex flex-col rounded-2xl border border-slate-200 dark:border-white/10 bg-white dark:bg-slate-900 p-2 shadow-xl shadow-slate-900/10 dark:shadow-black/50"
             >
               <button
                 type="button"
@@ -120,7 +105,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
                   setIsMenuOpen(false);
                 }}
               >
-                <ChartColumnDecreasing className="h-5 w-5 shrink-0 text-indigo-300" />
+                <ChartColumnDecreasing className="h-5 w-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
                 Mostrar Gráficos
               </button>
 
@@ -132,7 +117,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
                   setIsMenuOpen(false);
                 }}
               >
-                <Landmark className="h-5 w-5 shrink-0 text-violet-300" />
+                <Landmark className="h-5 w-5 shrink-0 text-violet-600 dark:text-violet-400" />
                 Conectar Banco
               </button>
 
@@ -143,12 +128,12 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
               >
                 {theme === "Dark" ? (
                   <>
-                    <Sun className="h-5 w-5 shrink-0 text-yellow-400" />
+                    <Sun className="h-5 w-5 shrink-0 text-amber-500" />
                     Tema Claro
                   </>
                 ) : (
                   <>
-                    <Moon className="h-5 w-5 shrink-0 text-slate-400" />
+                    <Moon className="h-5 w-5 shrink-0 text-slate-500 dark:text-slate-400" />
                     Tema Escuro
                   </>
                 )}
@@ -156,7 +141,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
 
               <button
                 type="button"
-                className={`${menuItemClass} text-rose-300 hover:bg-rose-500/10`}
+                className={`${menuItemClass} text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-500/10`}
                 onClick={handleLogout}
               >
                 <LogOut className="h-5 w-5 shrink-0" />
@@ -171,7 +156,7 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
         <div className="grid grid-cols-2 gap-3">
           <button
             type="button"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-indigo-500 to-violet-600 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-950/40 transition-transform active:scale-[0.98]"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-br from-slate-950 via-indigo-950 to-slate-900 px-3 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/25 transition-transform active:scale-[0.98]"
             onClick={() => OpenForm()}
           >
             <FaPlusSquare className="h-5 w-5 shrink-0" />
@@ -180,10 +165,10 @@ const MobileActionBar: React.FC<MobileActionBarProps> = ({
 
           <button
             type="button"
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-3 text-sm font-bold text-slate-200 shadow-lg shadow-black/20 backdrop-blur-xl transition-colors hover:border-indigo-400/40 hover:text-indigo-200"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-slate-300 dark:border-white/10 bg-white dark:bg-slate-900 px-3 py-3 text-sm font-bold text-slate-700 dark:text-slate-200 shadow-sm transition-colors hover:border-indigo-400/60 hover:text-indigo-600 dark:hover:text-indigo-300"
             onClick={() => OpenTransactionList()}
           >
-            <FaPenSquare className="h-5 w-5 shrink-0 text-indigo-300" />
+            <FaPenSquare className="h-5 w-5 shrink-0 text-indigo-500" />
             Exibir Transações
           </button>
         </div>

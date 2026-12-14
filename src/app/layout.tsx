@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
-import Script from "next/script";
 import type { ReactNode } from "react";
 import { Providers } from "@/shared/components/Providers";
 import "./globals.css";
@@ -34,12 +33,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       suppressHydrationWarning
       className={`${plusJakarta.variable} ${inter.variable}`}
     >
-      <body className="bg-slate-950 text-slate-100 antialiased min-h-screen w-full overflow-x-hidden transition-colors duration-300">
+      <body className="bg-[#F5F5F5] text-slate-900 antialiased min-h-screen w-full overflow-x-clip transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100">
         <Providers>{children}</Providers>
-        <Script
-          src="https://cdn.pluggy.ai/pluggy-connect/v2.1/pluggy-connect.js"
-          strategy="afterInteractive"
-        />
       </body>
     </html>
   );

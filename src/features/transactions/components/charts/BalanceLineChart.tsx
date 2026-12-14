@@ -15,11 +15,11 @@ interface BalanceLineChartProps {
 }
 
 const BalanceLineChart: React.FC<BalanceLineChartProps> = ({ data }) => {
-  const axisColor = "#cbd5e1";
-  const gridColor = "#ffffff15";
-  const tooltipBackground = "#0f172a";
-  const tooltipBorder = "#6366f180";
-  const lineColor = "#818cf8";
+  const axisColor = "var(--chart-axis)";
+  const gridColor = "var(--chart-grid)";
+  const tooltipBackground = "var(--chart-tooltip-bg)";
+  const tooltipBorder = "var(--chart-tooltip-border)";
+  const lineColor = "#6366f1";
 
   return (
     <ResponsiveContainer
@@ -49,12 +49,11 @@ const BalanceLineChart: React.FC<BalanceLineChartProps> = ({ data }) => {
           cursor={false}
           contentStyle={{
             backgroundColor: tooltipBackground,
-            color: "#ffffff",
+            color: "var(--chart-tooltip-text)",
             borderColor: tooltipBorder,
             fontWeight: 600,
             borderRadius: 10,
             fontSize: 16,
-            textShadow: "1px 1px 2px black",
             padding: "4px 8px",
           }}
         />

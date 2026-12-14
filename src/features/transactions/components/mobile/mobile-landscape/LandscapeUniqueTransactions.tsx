@@ -59,22 +59,22 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
 
   return (
     <div>
-      <h1 className="text-slate-400 font-bold text-[clamp(0.8rem,1.1vw,1rem)] pl-4">
+      <h1 className="text-slate-500 dark:text-slate-400 font-bold text-[clamp(0.8rem,1.1vw,1rem)] pl-4">
         {formattedDate}
       </h1>
 
-      <div className="relative bg-white/5 backdrop-blur-xl text-white flex items-center border border-white/10 rounded-xl h-25 px-4 py-3 mb-6 w-full max-w-3xl">
+      <div className="relative bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 flex items-center border border-slate-200 dark:border-white/10 rounded-xl h-25 px-4 py-3 mb-6 w-full max-w-3xl shadow-[0_12px_30px_-22px_rgba(15,23,42,0.35)]">
         <div
-          className="flex items-center justify-center bg-white/10 rounded-full w-12 h-12 p-3 border border-white/15 text-indigo-300"
+          className="flex items-center justify-center bg-indigo-50 dark:bg-indigo-500/15 rounded-full w-12 h-12 p-3 border border-indigo-100 dark:border-indigo-500/30 text-indigo-600 dark:text-indigo-300"
           data-testid="category-icon"
         >
           {categoryIcon}
         </div>
 
-        <div className="flex flex-col text-white font-bold text-[clamp(0.8rem,1.1vw,1rem)] ml-2 px-2 py-1">
+        <div className="flex flex-col text-slate-900 dark:text-slate-100 font-bold text-[clamp(0.8rem,1.1vw,1rem)] ml-2 px-2 py-1">
           {transaction.title}
 
-          <div className="flex text-sm text-slate-400 font-semibold mt-2">
+          <div className="flex text-sm text-slate-500 dark:text-slate-400 font-semibold mt-2">
             <span>{transaction.category} </span>
 
             <LuDot className="inline h-5 w-5" />
@@ -86,7 +86,7 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
         <div className="flex flex-col ml-auto px-4 mr-2 items-end">
           <div
             className={`text-[clamp(0.8rem,1.1vw,1rem)] font-bold mb-3 mr-15 max-w-40 truncate ${
-              transaction.type === "Entrada" ? "text-emerald-400" : "text-rose-400"
+              transaction.type === "Entrada" ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
             }`}
           >
             R$ {transaction.type === "Entrada" ? "+ " : "- "}
@@ -99,8 +99,8 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
           <span
             className={`text-xs border rounded-full px-2 font-bold w-fit mr-15 ${
               transaction.type === "Entrada"
-                ? "border-emerald-400/40 bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300"
-                : "border-rose-400/40 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300"
+                ? "border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-300"
+                : "border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-300"
             }`}
           >
             {transaction.type}
@@ -109,13 +109,13 @@ const LandscapeUniqueTransaction: React.FC<UniqueTransactionProps> = ({
 
         <div className="absolute top-2 right-3 flex flex-col gap-1">
           <FaPenAlt
-            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-slate-400 hover:bg-white/10 hover:text-indigo-300 hover:border hover:border-white/10 rounded-lg cursor-pointer transition-colors"
+            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-indigo-300 hover:border hover:border-slate-200 dark:hover:border-white/10 rounded-lg cursor-pointer transition-colors"
             aria-label="edit-button"
             data-testid="FaPenAlt"
             onClick={() => setIsModalOpen(true)}
           />
           <FaTrashAlt
-            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-slate-400 hover:bg-white/10 hover:text-rose-300 hover:border hover:border-white/10 rounded-lg cursor-pointer transition-colors"
+            className="h-10 w-10 mr-3 p-2 hover:p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-rose-600 dark:hover:text-rose-300 hover:border hover:border-slate-200 dark:hover:border-white/10 rounded-lg cursor-pointer transition-colors"
             aria-label="delete-button"
             data-testid="FaTrashAlt"
             onClick={() => handleDeleteTransaction(transaction.id!)}

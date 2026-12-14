@@ -15,13 +15,13 @@ interface MonthlyBarChartProps {
 }
 
 const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({ data }) => {
-  const axisColor = "#cbd5e1";
-  const gridColor = "#ffffff15";
-  const tooltipBackground = "#0f172a";
-  const tooltipBorder = "#6366f180";
-  const barStroke = "#0f172a";
-  const entradaColor = "#34d399";
-  const saidaColor = "#fb7185";
+  const axisColor = "var(--chart-axis)";
+  const gridColor = "var(--chart-grid)";
+  const tooltipBackground = "var(--chart-tooltip-bg)";
+  const tooltipBorder = "var(--chart-tooltip-border)";
+  const barStroke = "var(--chart-bar-stroke)";
+  const entradaColor = "#10b981";
+  const saidaColor = "#f43f5e";
 
   return (
     <ResponsiveContainer
@@ -35,7 +35,7 @@ const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({ data }) => {
           cursor={false}
           contentStyle={{
             backgroundColor: tooltipBackground,
-            color: "#ffffff",
+            color: "var(--chart-tooltip-text)",
             borderColor: tooltipBorder,
             fontWeight: 600,
             borderRadius: 10,
@@ -43,7 +43,6 @@ const MonthlyBarChart: React.FC<MonthlyBarChartProps> = ({ data }) => {
             flexDirection: "column",
             justifyContent: "center",
             alignItems: "center",
-            textShadow: "1px 1px 2px black",
             fontSize: 16,
             padding: "4px 8px",
           }}

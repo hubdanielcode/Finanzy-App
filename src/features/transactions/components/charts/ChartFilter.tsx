@@ -33,7 +33,7 @@ export const CategoryPieChartFilter: React.FC<CategoryPieChartFilterProps> = ({
       ref={filterRef}
     >
       <motion.button
-        className="flex items-center gap-2 bg-linear-to-r from-indigo-500 to-violet-600 shadow-lg shadow-indigo-950/40 hover:from-indigo-400 hover:to-violet-500 text-white h-8 sm:h-11 px-2 sm:px-4 rounded-lg font-semibold transition-colors cursor-pointer"
+        className="flex items-center gap-2 bg-indigo-600 shadow-lg shadow-indigo-500/25 hover:bg-indigo-500 text-white h-8 sm:h-11 px-2 sm:px-4 rounded-lg font-semibold transition-colors cursor-pointer dark:bg-indigo-500 dark:hover:bg-indigo-400"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
@@ -43,9 +43,9 @@ export const CategoryPieChartFilter: React.FC<CategoryPieChartFilterProps> = ({
       </motion.button>
 
       {isOpen && (
-        <div className="absolute right-0 top-12 z-10 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl shadow-black/50 overflow-hidden min-w-48">
+        <div className="absolute right-0 top-12 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-white/10 rounded-xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 overflow-hidden min-w-48">
           <motion.button
-            className="w-full text-left px-4 py-2 text-sm cursor-pointer font-medium text-slate-300 hover:bg-white/10 hover:text-indigo-200 transition-colors border-b border-white/10"
+            className="w-full text-left px-4 py-2 text-sm cursor-pointer font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors border-b border-slate-100 dark:border-white/10"
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
             onClick={() => {
@@ -60,10 +60,10 @@ export const CategoryPieChartFilter: React.FC<CategoryPieChartFilterProps> = ({
             {PeriodOptions.map((option) => (
               <li
                 key={option}
-                className={`px-4 py-2 text-md cursor-pointer transition-colors hover:bg-white/10 hover:text-indigo-200 ${
+                className={`px-4 py-2 text-md cursor-pointer transition-colors hover:bg-slate-100 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-indigo-300 ${
                   period === option
-                    ? "bg-indigo-500/20 text-indigo-200 font-semibold"
-                    : "text-slate-300"
+                    ? "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold"
+                    : "text-slate-600 dark:text-slate-300"
                 }`}
                 onClick={() => {
                   setPeriod(option);
@@ -97,7 +97,7 @@ const YearFilter: React.FC<MonthlyBarChartFilterProps> = ({
       ref={filterRef}
     >
       <motion.button
-        className="flex items-center gap-2 bg-linear-to-r from-indigo-500 to-violet-600 shadow-lg shadow-indigo-950/40 hover:from-indigo-400 hover:to-violet-500 text-white h-8 sm:h-11 px-2 sm:px-4 rounded-lg font-semibold transition-colors cursor-pointer"
+        className="flex items-center gap-2 bg-indigo-600 shadow-lg shadow-indigo-500/25 hover:bg-indigo-500 text-white h-8 sm:h-11 px-2 sm:px-4 rounded-lg font-semibold transition-colors cursor-pointer dark:bg-indigo-500 dark:hover:bg-indigo-400"
         whileHover={{ scale: 1.05 }}
         whileTap={{ scale: 0.95 }}
         onClick={() => setIsOpen(!isOpen)}
@@ -107,9 +107,9 @@ const YearFilter: React.FC<MonthlyBarChartFilterProps> = ({
       </motion.button>
 
       {isOpen && (
-        <div className="absolute right-0 top-12 z-10 bg-slate-900/95 backdrop-blur-xl border border-white/15 rounded-xl shadow-2xl shadow-black/50 overflow-hidden min-w-48">
+        <div className="absolute right-0 top-12 z-10 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-white/10 rounded-xl shadow-2xl shadow-slate-900/10 dark:shadow-black/40 overflow-hidden min-w-48">
           <motion.button
-            className="w-full text-left px-4 py-2 text-sm cursor-pointer font-medium text-slate-300 hover:bg-white/10 hover:text-indigo-200 transition-colors border-b border-white/10"
+            className="w-full text-left px-4 py-2 text-sm cursor-pointer font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-indigo-300 transition-colors border-b border-slate-100 dark:border-white/10"
             onClick={() => {
               setYear(undefined);
               setIsOpen(false);
@@ -122,10 +122,10 @@ const YearFilter: React.FC<MonthlyBarChartFilterProps> = ({
             {years.map((option) => (
               <li
                 key={option}
-                className={`px-4 py-2 text-md cursor-pointer transition-colors hover:bg-white/10 hover:text-indigo-200 ${
+                className={`px-4 py-2 text-md cursor-pointer transition-colors hover:bg-slate-100 dark:hover:bg-white/10 hover:text-indigo-600 dark:hover:text-indigo-300 ${
                   year === option
-                    ? "bg-indigo-500/20 text-indigo-200 font-semibold"
-                    : "text-slate-300"
+                    ? "bg-indigo-50 dark:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 font-semibold"
+                    : "text-slate-600 dark:text-slate-300"
                 }`}
                 onClick={() => {
                   setYear(option);
